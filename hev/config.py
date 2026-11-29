@@ -1,0 +1,46 @@
+"""Configuração da aplicação, lida das variáveis de ambiente."""
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+
+@dataclass(frozen=True)
+class Configuracao:
+    """Caminhos e opções do servidor. Use `Configuracao.do_ambiente()` para ler HOST, PORT, DEBUG e AQUECER."""
+
+    raiz: Path = RAIZ
+    host: str = "127.0.0.1"
+    porta: int = 8050
+    debug: bool = False
+    aquecer: bool = True
+
+    @property
+    def dir_dados(self) -> Path:
+        return self.raiz / "data"
+
+    @property
+    def dir_cache(self) -> Path:
+        return self.dir_dados / "shap_cache"
+
+    @property
+    def dir_cache_modelos(self) -> Path:
+        return self.dir_dados / "model_cache"
+
+    @property
+    def dir_assets(self) -> Path:
+        return self.raiz / "assets"
+
+    @property
+    def arquivo_onnx(self) -> Path:
+        return self.raiz / "models" / "saiyko_model.onnx"
+
+    @classmethod
+    def do_ambiente(cls) -> "Configuracao":
+        return cls(
+            host=os.environ.get("HOST", "127.0.0.1"),
+            porta=int(os.environ.get("PORT", 8050)),
+            debug=os.environ.get("DEBUG") == "1",
+            aquecer=os.environ.get("AQUECER", "1") != "0",
+        )

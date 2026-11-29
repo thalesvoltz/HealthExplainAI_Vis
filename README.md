@@ -7,10 +7,8 @@ app_port: 7860
 # HealthExplainAI Vis
 
 Framework interativo de IA explicável (XAI) para profissionais de saúde, feito em Python com [Dash](https://dash.plotly.com/).
-Nos dados clínicos há três tarefas, cada uma com mais de um modelo à escolha (menu suspenso):
-classificação (regressão logística pronta do Hugging Face, Random Forest, XGBoost, rede neural MLP),
-regressão da FC máxima no esforço (linear, Random Forest, XGBoost) e agrupamento não supervisionado
-(K-means, hierárquico, mistura gaussiana). As explicações usam as bibliotecas SHAP e LIME.
+Nos dados clínicos, a classificação da doença coronariana tem três modelos à escolha: regressão logística
+pronta do Hugging Face (ONNX), Random Forest e XGBoost. As explicações usam as bibliotecas SHAP e LIME.
 Nos exames de imagem o modelo é pronto, do Hugging Face.
 
 | Módulo | Dados | Modelo pronto | Explicação |
@@ -24,14 +22,24 @@ Nos exames de imagem o modelo é pronto, do Hugging Face.
 python -m venv .venv
 # Windows: .venv\Scripts\activate    |    Linux/Mac: source .venv/bin/activate
 pip install -r requirements.txt
-python app.py
+python main.py
 ```
 
-Abra http://localhost:8050
+Abra http://127.0.0.1:8050 (no Windows, `localhost` é mais lento porque tenta IPv6 primeiro; `0.0.0.0` não abre no navegador).
+
+O servidor sobe em poucos segundos. Na primeira vez, ele treina o Random Forest e o XGBoost em segundo plano e
+salva os modelos em `data/model_cache/` e o SHAP da base em `data/shap_cache/`; nas próximas, carrega tudo do disco
+em menos de 1 s. Se a tela pedir algo que ainda está sendo calculado, ela espera esse cálculo em vez de repetir o trabalho.
+
+Para incluir um modelo novo: crie uma subclasse de `ModeloClassificacao` num arquivo em `hev/modelos/`
+e adicione-a em `RegistroModelos.CLASSES`. A tela, as métricas e as explicações passam a oferecê-lo.
+
+Variáveis opcionais: `PORT` (padrão 8050), `HOST` (padrão 127.0.0.1; use 0.0.0.0 para acesso pela rede),
+`DEBUG=1` (recarrega ao editar), `AQUECER=0` (não pré-calcula os modelos).
 
 ## Agente conversacional
 
-- **Claude**: responde só com os dados da ferramenta, consultando funções Python (`hev/assistente.py`).
+- **Claude**: responde só com os dados da ferramenta, consultando funções Python (`hev/assistente/agente.py`).
   Precisa de uma chave da API da Anthropic (uso pago por token):
   ```bash
   # Windows (PowerShell):  $env:ANTHROPIC_API_KEY="sk-ant-..."
@@ -50,15 +58,37 @@ Nunca coloque chaves no código nem no GitHub: use variáveis de ambiente (no Hu
 
 ## Estrutura
 
-`app.py` é o ponto de entrada e contém o layout das páginas e os callbacks do Dash, agrupados por área. A classe `DashboardApplication` configura e inicia o servidor. `DashboardComponents` concentra a criação de elementos visuais reutilizados, como cartões, etiquetas e ícones informativos. As funções de análise permanecem nos módulos especializados em `hev/`.
+`main.py` é o único ponto de entrada. Ele cria `HealthExplainApp` (`hev/aplicacao.py`), que monta os serviços,
+o layout e registra os grupos de callbacks. Cada camada fica num arquivo próprio e só conversa com a de baixo:
+páginas e callbacks usam os serviços; os serviços usam o repositório de dados e os modelos.
 
 ```
-app.py              layout, páginas e callbacks
-hev/dados.py        dados e execução do modelo ONNX
-hev/modelos.py      modelos de classificação, regressão e agrupamento (treino e validação cruzada)
-hev/xai.py          gráficos SHAP e LIME
-hev/figuras.py      gráficos Plotly
-hev/assistente.py   agente conversacional (Claude com ferramentas) e pergunta da OpenEvidence
+main.py                         ponto de entrada (python main.py | gunicorn main:server)
+hev/
+  config.py                     Configuracao: caminhos, host, porta, debug
+  aplicacao.py                  HealthExplainApp: cria o Dash, registra callbacks, inicia o servidor
+  servicos.py                   Servicos: cria e guarda todos os serviços; aquecimento em segundo plano
+  dominio/variaveis.py          dicionário das 13 variáveis da base Cleveland
+  dominio/formatacao.py         Formatador (números pt-BR) e FaixaRisco (semáforo)
+  util/cache.py                 CacheCalculo: cache com trava, calcula cada chave uma vez só
+  dados/repositorio.py          RepositorioDados: leitura dos JSON de data/
+  modelos/onnx_cardio.py        ModeloOnnxCardio: execução do arquivo ONNX do Hugging Face
+  modelos/base.py               ModeloClassificacao: interface comum (treinar, prever, explicador SHAP)
+  modelos/logistico.py          ModeloLogistico: regressão logística pronta (ONNX)
+  modelos/arvores.py            ModeloArvores: base dos modelos de árvores (TreeExplainer)
+  modelos/random_forest.py      ModeloRandomForest
+  modelos/xgboost_modelo.py     ModeloXGBoost
+  modelos/registro.py           RegistroModelos: cria cada modelo sob demanda, salva/carrega de data/model_cache/, métricas
+  xai/render.py                 RenderizadorPng: matplotlib para PNG, com trava entre threads
+  xai/shap_servico.py           ServicoShap: summary e dependence (PNG), force plot (Plotly) e árvore
+  xai/lime_servico.py           ServicoLime: gráfico (Plotly) e texto numa única execução
+  assistente/agente.py          AssistenteClaude e FerramentasAgente (Claude com ferramentas)
+  ui/textos.py                  textos de ajuda, ícones, rotas e sugestões do chat
+  ui/componentes.py             Componentes: cartões, etiquetas, ícones de ajuda, tabelas
+  ui/figuras.py                 FabricaFiguras: gráficos Plotly
+  ui/layout.py                  LayoutPrincipal: menu, cabeçalho e janela do chat
+  ui/paginas/                   uma classe por página (Pagina é a base)
+  callbacks/                    um GrupoCallbacks por área: navegação, cardio, explicação, gestão, imagem, metadados, chat
 assets/             estilo (tema claro) e Bootstrap
 data/               dados pré-processados em JSON (pacientes, LIME, radiografias com Grad-CAM, métricas)
 models/             saiyko_model.onnx (modelo pronto, 1 KB)
