@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .num{font-variant-numeric:tabular-nums}
-.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
 .muted{color:var(--ink-2)}.sm{font-size:.84rem}.tiny{font-size:.76rem;color:var(--ink-3)}
 .hrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{flex:1}
 /* shell */
@@ -45,7 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav-link[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .main{display:flex;flex-direction:column;min-width:0}
 .topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px clamp(16px,2.4vw,32px)}
-.where small{display:block;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.where small{display:block;font-size:.7rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3)}
 .where b{font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
 .ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ctl-label{font-size:.78rem;color:var(--ink-3);font-weight:600}
@@ -146,7 +146,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
 .band .v{font-size:2rem;font-weight:800;line-height:1}
 .tbl-w{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.86rem}
-th{text-align:left;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);font-weight:700;padding:9px 10px;background:var(--surface-2);white-space:nowrap}
+th{text-align:left;font-size:.72rem;letter-spacing:0;text-transform:none;color:var(--ink-3);font-weight:700;padding:9px 10px;background:var(--surface-2);white-space:nowrap}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr{cursor:pointer}tbody tr:hover{background:var(--surface-2)}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -270,7 +270,7 @@ table{margin:0}
 /* menu: evidência médica e assistente */
 .side{overflow-y:auto}
 .side-sec{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:12px}
-.side-h{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:0 12px 4px}
+.side-h{font-size:.7rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3);padding:0 12px 4px}
 .side-note{font-size:.72rem;color:var(--ink-3);padding:2px 12px 0}
 .side-ai{margin-top:auto;background:var(--accent-soft);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .side-ai b{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:.92rem}
@@ -285,12 +285,12 @@ table{margin:0}
 
 .card-slim{padding:12px 18px}
 .modelbar{justify-content:space-between;gap:18px;width:100%}
-.modelbar .ctl-label{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);line-height:1.3}
-.top-clinical-grid .eyebrow,.top-clinical-grid .modelbar .ctl-label{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);line-height:1.3}
+.modelbar .ctl-label{font-size:.72rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3);line-height:1.3}
+.top-clinical-grid .eyebrow,.top-clinical-grid .modelbar .ctl-label{font-size:.72rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink-3);line-height:1.3}
 .xai-control{display:flex;flex-direction:column;gap:4px}
 .xai-control .ctl-label{font-size:.78rem}
 .explanation{font-size:.86rem;line-height:1.55;color:var(--ink-2);max-width:920px}
-.explanation,.patient-details,.card p,.card td,.card dd,.tiny,.sm,.hint{text-align:justify;text-justify:inter-word}
+.explanation,.patient-details,.card p,.card td,.card dd,.tiny,.sm,.hint{text-align:left;}
 .xai-control-row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:4px}
 .xai-header{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .top-clinical-grid .modelbar{height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px}
@@ -355,8 +355,8 @@ table{margin:0}
   font-size:.72rem;
   line-height:1.3;
   font-weight:700;
-  letter-spacing:.06em;
-  text-transform:uppercase;
+  letter-spacing:0;
+  text-transform:none;
   color:var(--ink-3);
 }
 .risk .big{
@@ -406,7 +406,7 @@ table{margin:0}
 .performance-header h3{font-size:1rem}
 .performance-header .Select-control{font-size:.72rem}
 
-.explanation{text-align:justify;text-justify:inter-word}
+.explanation{text-align:left;}
 
 @media (min-width:1500px){
   .content{
@@ -436,8 +436,8 @@ table{margin:0}
   font-size:.72rem;
   line-height:1.3;
   font-weight:700;
-  letter-spacing:.06em;
-  text-transform:uppercase;
+  letter-spacing:0;
+  text-transform:none;
   color:var(--ink-3);
 }
 .pt>div:first-child>.hrow,
@@ -460,21 +460,21 @@ table{margin:0}
 
 .pt>div:first-child>.hrow>.eyebrow,
 .risk>.hrow>.eyebrow{
-  font-family:"Calibri","Segoe UI",system-ui,sans-serif!important;
+  font-family:var(--font)!important;
   font-size:15px!important;
   font-weight:700!important;
   line-height:1.2!important;
-  letter-spacing:.06em!important;
-  text-transform:uppercase!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
   color:var(--ink-3)!important;
   margin:0!important;
 }
 
 :root{
-  --font:"Calibri","Segoe UI",system-ui,sans-serif;
+  --font:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
 }
 body{
-  font-family:"Calibri","Segoe UI",system-ui,sans-serif!important;
+  font-family:var(--font)!important;
 }
 .xai-control .ctl-label,
 .top-clinical-grid .eyebrow,
@@ -482,7 +482,7 @@ body{
 .risk .eyebrow,
 .performance-header h3,
 .xai-header h3{
-  font-family:"Calibri","Segoe UI",system-ui,sans-serif;
+  font-family:var(--font);
   font-size:15px;
 }
 .xai-control .Select-control,
@@ -495,7 +495,7 @@ body{
 .performance-header .Select-input input,
 .Select-menu-outer,
 .Select-option{
-  font-family:"Calibri","Segoe UI",system-ui,sans-serif;
+  font-family:var(--font);
   font-size:15px;
 }
 .explanation,
@@ -504,7 +504,7 @@ body{
 .factor-value,
 .tiny,
 .sm{
-  font-family:"Calibri","Segoe UI",system-ui,sans-serif;
+  font-family:var(--font);
   font-size:14px;
 }
 .factor-grid{
@@ -519,8 +519,8 @@ body{
   display:block;
   margin-bottom:7px;
   color:var(--ink-3);
-  text-transform:uppercase;
-  letter-spacing:.04em;
+  text-transform:none;
+  letter-spacing:0;
   font-weight:700;
 }
 .factor-list{display:flex;flex-direction:column;gap:7px}
@@ -560,7 +560,7 @@ body{
 .factor-direction.negative{color:#3D7BF7}
 
 .top-clinical-grid .modelbar .ctl-label{
-  font-family:"Calibri","Segoe UI",system-ui,sans-serif;
+  font-family:var(--font);
   font-size:15px;
   letter-spacing:0;
   text-transform:none;
@@ -582,7 +582,7 @@ body{
   border-radius:8px;
   background:var(--surface);
   color:var(--ink);
-  font-family:"Calibri","Segoe UI",system-ui,sans-serif;
+  font-family:var(--font);
   font-size:15px;
   line-height:1.2;
   cursor:pointer;
@@ -927,21 +927,26 @@ body{
   font-size:.72rem;
 }
 
-/* Layout proporcional em notebooks e telas grandes */
-.top-clinical-grid{
-  grid-template-columns:minmax(220px,.72fr) minmax(620px,2.28fr);
-  min-height:150px;
-}
-.top-clinical-grid>.card-slim,
-.top-clinical-grid>.card{
-  min-height:150px;
+/* Layout proporcional em notebooks e telas grandes (abaixo de 1181 px vale a regra de @media (max-width:1180px)) */
+@media (min-width:1181px){
+  .top-clinical-grid{
+    grid-template-columns:minmax(220px,.72fr) minmax(620px,2.28fr);
+    min-height:150px;
+  }
+  .top-clinical-grid>.card-slim,
+  .top-clinical-grid>.card{
+    min-height:150px;
+  }
 }
 .pt{min-height:124px}
 
-@media (max-width:1200px){
+/* Só entre 1181 e 1200 px: abaixo disso o cartão de modelos fica em cima, com os 3 botões lado a lado. */
+@media (min-width:1181px) and (max-width:1200px){
   .top-clinical-grid{
     grid-template-columns:minmax(210px,.52fr) minmax(0,1.48fr);
   }
+}
+@media (max-width:1200px){
   .pt{
     grid-template-columns:minmax(260px,1.4fr) minmax(220px,.8fr);
   }
@@ -949,8 +954,11 @@ body{
     padding-inline:20px;
   }
 }
-@media (max-width:980px){
+/* Só entre 861 e 980 px: abaixo disso o menu vira só ícones (72 px) ou barra no topo. */
+@media (min-width:861px) and (max-width:980px){
   .app{grid-template-columns:200px minmax(0,1fr)}
+}
+@media (max-width:980px){
   .top-clinical-grid{
     grid-template-columns:1fr;
   }
@@ -1008,7 +1016,7 @@ body{
   margin:12px auto 0;
   font-size:16px;
   line-height:1.55;
-  text-align:justify;
+  text-align:left;
   text-justify:inter-word;
 }
 
@@ -1018,7 +1026,7 @@ body{
   margin:12px auto 0;
   font-size:16px;
   line-height:1.55;
-  text-align:justify;
+  text-align:left;
   text-justify:inter-word;
 }
 
@@ -1106,7 +1114,7 @@ body{
   color:var(--ink-3);
   font-size:.78rem;
   font-weight:700;
-  text-transform:uppercase;
+  text-transform:none;
 }
 .performance-metric-name{font-weight:700}
 .performance-metric-value{
@@ -1175,3 +1183,197 @@ body{
     display:none;
   }
 }
+
+/* ---------- Lupa de ampliar imagens (assets/zoom.js) ---------- */
+.zoomable{position:relative}
+/* Na imagem de explicação a lupa fica fora da imagem, à direita. A imagem é centralizada, por isso reserva 52 px de cada lado. */
+.xai-zoom{width:fit-content;max-width:calc(100% - 104px);margin-inline:auto}
+.xai-zoom>.zoom-btn{top:0;right:-52px}
+.zoom-btn{position:absolute;top:8px;right:8px;z-index:3;width:38px;height:38px;display:grid;place-items:center;padding:0;
+  border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:var(--shadow);cursor:pointer}
+.zoom-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.zoom-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.zoom-btn img,.cxr .zoom-btn img{position:static;inset:auto;width:20px;height:20px;object-fit:contain}
+/* sem imagem visível (ex.: gráfico Plotly no lugar), sem lupa */
+.zoomable:has(> img:not([src])) .zoom-btn,.zoomable:has(> img[style*="none"]) .zoom-btn{display:none}
+.zoom-overlay{position:fixed;inset:0;z-index:2000;background:rgba(10,14,22,.88);display:flex;align-items:center;justify-content:center;padding:48px 24px 40px;overflow:auto}
+.zoom-stage{position:relative;cursor:zoom-in;max-width:100%;max-height:100%;display:flex}
+.zoom-stage img{display:block;background:#fff;border-radius:8px}
+.zoom-stage .zoom-layer{position:absolute;inset:0;width:100%;height:100%;background:none}
+.zoom-overlay.real{align-items:flex-start;justify-content:flex-start}
+.zoom-overlay.real .zoom-stage{cursor:zoom-out;max-width:none;max-height:none;margin:auto}
+.zoom-close{position:fixed;top:12px;right:16px;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#111827;font-size:26px;line-height:1;cursor:pointer;z-index:2001}
+.zoom-hint{position:fixed;bottom:10px;left:0;right:0;margin:0;text-align:center;color:#E5E7EB;font-size:.82rem;pointer-events:none}
+
+/* ---------- Árvore de decisão ---------- */
+/* Árvore compacta, do porte dos outros gráficos; os detalhes se veem pela lupa */
+#xai-card .xai-img.tree{height:auto;max-height:none;width:100%;max-width:880px;object-fit:contain}
+.tree-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:6px 0 10px}
+.tree-res{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tree-res.final{border-color:var(--accent);background:var(--accent-soft)}
+.tree-v{font-size:1.9rem;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.tree-res small{color:var(--ink-2);font-size:.82rem}
+#xai-card .tree-sum~.explanation{max-width:none;margin-inline:0;text-align:left}
+.tree-path{margin:0 0 8px;padding-left:22px;font-size:.88rem;color:var(--ink-2);line-height:1.6}
+@media (max-width:600px){.tree-sum{grid-template-columns:1fr}}
+
+/* =====================================================================
+   SISTEMA TIPOGRÁFICO — vale para todo o app e vem por último de propósito.
+   Uma família (Plus Jakarta Sans) e seis tamanhos:
+     13 px  nota      legendas, rodapés, etiquetas de faixa
+     14 px  rótulo    nomes de campos e de colunas, subtítulos de bloco (semibold)
+     15 px  texto     parágrafos, valores, tabelas, menus de seleção
+     18 px  título    título de cada cartão
+     20 px  página    título da página na barra superior
+     24 px  seção     títulos de seção (h2)
+   Caixa: só a primeira letra maiúscula; nada todo em maiúsculas. Texto alinhado à esquerda.
+   ===================================================================== */
+:root{--fs-nota:.8125rem;--fs-rotulo:.875rem;--fs-texto:.9375rem;--fs-titulo:1.125rem;--fs-pagina:1.25rem;--fs-secao:1.5rem}
+body{font-family:var(--font)!important;font-size:var(--fs-texto)!important;line-height:1.55}
+*{text-transform:none}
+code,kbd,pre,samp{font-family:ui-monospace,"Cascadia Code",Consolas,monospace!important;font-size:.875em}
+
+/* Títulos */
+.where b{font-size:var(--fs-pagina)!important;font-weight:700;letter-spacing:-.01em}
+h2,.content h2{font-size:var(--fs-secao)!important;font-weight:700;letter-spacing:-.015em;line-height:1.25}
+h3,.card h3,.performance-header h3,.xai-header h3{font-size:var(--fs-titulo)!important;font-weight:700!important;line-height:1.3!important;letter-spacing:-.01em}
+h4{font-size:var(--fs-texto);font-weight:700}
+
+/* Rótulos: nome de campo, de coluna e subtítulo de bloco */
+.eyebrow,.where small,.ctl-label,.modelbar .ctl-label,.top-clinical-grid .eyebrow,.top-clinical-grid .modelbar .ctl-label,
+.pt>div:first-child>.hrow>.eyebrow,.risk>.hrow>.eyebrow,.risk .eyebrow,.xai-control .ctl-label,
+.factor-heading,.detail-label,.sec-h,.wi-r label,.sm,.performance-metric-heading,.performance-metric-heading *,
+th,.tbl-w th,.side-h{
+  font-size:var(--fs-rotulo)!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;
+  color:var(--ink-2)!important;line-height:1.35!important}
+.where small{color:var(--ink-3)!important;font-weight:500!important;font-size:var(--fs-nota)!important}
+.side-h{color:var(--ink-3)!important}
+th{background:var(--surface-2)}
+
+/* Texto corrido e valores */
+p,li,td,dd,dt,.explanation,.xai-interpretation,.performance-explanation,.patient-details,.patient-details p,.factor-name,.factor-value,
+.hint,.meta,.risk p,.risk-sim,.performance-metric-name,.performance-metric-value,.performance-metric-description,.tree-path,.note,.bub,
+.nav-link,.btn,.seg label,.model-options label,.chips button,input,textarea,select{
+  font-size:var(--fs-texto)!important;text-align:left}
+.explanation,.xai-interpretation,.performance-explanation{line-height:1.65!important;color:var(--ink-2)}
+.risk p,.risk-sim{text-align:center}
+
+/* Menus de seleção (dcc.Dropdown) */
+.Select-control,.Select-value-label,.Select-placeholder,.Select-input input,.Select-option,.Select-menu-outer,
+.xai-control .Select-control,.xai-control .Select-value-label,.xai-control .Select-placeholder,.xai-control .Select-input input,
+.performance-header .Select-control,.performance-header .Select-value-label,.performance-header .Select-placeholder,.performance-header .Select-input input{
+  font-size:var(--fs-texto)!important}
+
+/* Notas e legendas */
+.tiny,small,.side-note,figcaption,.performance-metric-note,.factor-direction,.tree-res small,.chip,.band small,.warn-t,.muted{
+  font-size:var(--fs-nota)!important;line-height:1.45}
+.chip{font-weight:600!important}
+
+/* Parágrafos de explicação começam no mesmo alinhamento do cartão (antes ficavam centralizados e recuados) */
+#content .explanation,#content .xai-interpretation,#content .performance-explanation{margin-inline:0!important;max-width:none!important}
+
+/* Menu lateral: nome do app e itens sem quebra de linha */
+.brand b{font-size:var(--fs-texto)!important;white-space:nowrap}
+.nav-link{white-space:nowrap}
+@media (min-width:861px){.app{grid-template-columns:228px minmax(0,1fr)}}
+
+/* Tabelas: os títulos das colunas quebram linha para a tabela caber no cartão */
+.tbl-w th{white-space:normal;vertical-align:bottom}
+.tbl-w td.n{white-space:nowrap}
+
+
+/* Título da escolha do modelo (gestão) */
+#content h2.pick-h{font-size:var(--fs-texto)!important;font-weight:700;color:var(--ink);letter-spacing:0;margin:0}
+
+/* Cartão recolhível: botão no canto superior esquerdo */
+.fold-bar{display:flex;align-items:center;gap:8px;margin:-4px 0 6px -4px}
+.fold-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.fold-btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.fold-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fold-btn .ico{width:16px;height:16px;transition:transform .15s}
+.fold-label{display:none;font-size:var(--fs-rotulo);font-weight:600;color:var(--ink-2)}
+.card.folded .fold-btn .ico{transform:rotate(-90deg)}
+.card.folded .fold-label{display:inline}
+.card.folded .fold-bar{margin-bottom:-4px}
+.card.folded>:not(.fold-bar){display:none!important}
+
+/* Título das métricas com o botão Calibrar */
+.metric-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.metric-title h3{margin:0}
+.btn.btn-mini{min-height:30px;padding:4px 12px;font-size:var(--fs-nota)!important;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);background:var(--surface)}
+.btn.btn-mini:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Botões de modelo na gestão: três botões iguais, lado a lado, sem esticar até a borda */
+.foldable .modelbar{width:auto}
+.foldable .model-options{display:grid!important;grid-template-columns:repeat(3,200px)!important;gap:10px!important;width:auto!important;justify-content:start}
+.foldable .model-options label{width:auto!important;justify-content:center;text-align:center;min-height:40px;padding:8px 14px}
+@media (max-width:720px){.foldable .model-options{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important}}
+.metric-title{margin-bottom:12px}
+.performance-metrics>div>.metric-title+.performance-metric-list{margin-top:0}
+.foldable .model-options label{font-size:var(--fs-rotulo)!important;min-height:36px!important;padding:6px 12px!important}
+.foldable .model-options label:has(input:checked){font-weight:600}
+.hint-acao{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hint-acao>p{margin:0}
+.hint-acao>.btn-mini{flex:none}
+@media (max-width:720px){.hint-acao{flex-direction:column;align-items:flex-start}}
+/* Botão de recolher no canto superior direito */
+.fold-bar{flex-direction:row-reverse;justify-content:space-between;margin:-4px -4px 6px 0}
+.card.foldable{position:relative}
+.card.foldable:not(.folded)>.fold-bar{position:absolute;top:22px;right:20px;margin:0}
+.card.foldable:not(.folded) .modelbar{padding-right:44px}
+
+/* Explicação do gráfico Desfecho por Faixa de Risco */
+.desf-txt{margin-top:8px}
+.desf-txt p{margin:0 0 8px}
+.desf-txt ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.desf-cor.c-alto{color:var(--crit)}
+.desf-cor.c-mod{color:var(--warn)}
+.desf-cor.c-baixo{color:var(--ok)}
+
+/* Textos ocupam toda a largura do cartão, até a mesma margem dos gráficos (sem limite de caracteres por linha) */
+#content p,#content .explanation,#content .xai-interpretation,#content .performance-explanation,#content .desf-txt,#content .hint{max-width:none!important}
+#content .risk p,#content .risk-sim{max-width:280px!important}
+
+/* Gestão: Distribuição e Fatores lado a lado com cartões da mesma altura */
+.g2{align-items:stretch}
+.g2>.pop-card{display:flex;flex-direction:column;height:100%}
+.pop-graf,.pop-zoom{flex:1;display:flex;align-items:center;justify-content:center;min-height:340px}
+.pop-graf{display:block}
+.pop-img{display:block;width:100%;height:340px;object-fit:contain}
+.pop-zoom{position:relative}
+.pop-zoom>.zoom-btn{top:0;right:0}
+
+/* Assistencial sem o seletor de modelo: o cartão do paciente ocupa a linha toda */
+.top-clinical-grid.sem-modelo{grid-template-columns:minmax(0,1fr)!important}
+
+/* Assistencial: títulos de seção fora dos cartões; escolha do gráfico de desempenho à esquerda */
+.perf-esquerda{justify-content:flex-start!important}
+.perf-esquerda .xai-control{align-items:flex-start;margin:0}
+.sec-h>h2{display:flex;align-items:center;gap:6px;margin:0}
+.pt .hrow:has(> #sim-chip:empty){display:none}  /* sem simulação, não sobra espaço em cima do seletor de paciente */
+.risk>div>.hrow{justify-content:center}  /* "Risco previsto" centralizado sobre o número */
+
+/* Risco do paciente e risco da simulação lado a lado */
+.risk-pair{display:flex;align-items:stretch;justify-content:center;gap:0;width:100%}
+.risk-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:0 12px}
+.risk-item>.hrow{justify-content:center;width:100%}
+.risk-item.sim{border-left:1px dashed var(--line)}
+.risk-pair.dupla .big{font-size:clamp(40px,3.6vw,56px)}
+.risk-delta{font-size:var(--fs-nota);font-weight:700}
+.risk-delta.sobe{color:var(--crit)}
+.risk-delta.desce{color:var(--ok)}
+.risk-delta.igual{color:var(--ink-3)}
+.wi-res{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 12px;padding:10px 13px;border-radius:12px;background:var(--accent-soft);font-size:var(--fs-texto)}
+.wi-res .chip{margin-left:4px}
+.pt:has(.risk-pair.dupla){grid-template-columns:minmax(240px,1fr) minmax(440px,1.25fr)!important}
+.risk-item{justify-content:flex-start}
+.risk-item>.hrow{flex-wrap:nowrap;white-space:nowrap;gap:4px}
+.risk-pair.dupla .risk-item>.hrow .eyebrow{font-size:var(--fs-nota)!important}
+@media (max-width:900px){.pt:has(.risk-pair.dupla){grid-template-columns:1fr!important;height:auto}
+  .pt:has(.risk-pair.dupla) .risk{border-left:0;border-top:1px solid var(--line);padding-top:12px}}
+
+/* Gráficos de Desempenho: definição, linha e explicação ao lado do gráfico */
+.perf-lado{display:flex;flex-direction:column;gap:0}
+.perf-sep{border:0;border-top:1px solid var(--line);margin:14px 0;opacity:1}
+.perf-def b{color:var(--ink)}
+.wi-res:empty{display:none}
