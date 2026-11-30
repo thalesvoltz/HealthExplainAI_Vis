@@ -28,6 +28,8 @@ class CallbacksChat(GrupoCallbacks):
     def _chave(c):
         if c["view"] in ("meta_cardio", "meta_imagem"):
             return c["view"]
+        if c["view"] == "calib_cardio":
+            return "gestao"
         if c["view"] == "tb":
             return "tbg" if c["perfil"] == "gestao" else "tb"
         return "gestao" if c["perfil"] == "gestao" else "cardio"
@@ -35,7 +37,8 @@ class CallbacksChat(GrupoCallbacks):
     def abre(self, _, path, perfil, pid, iid, wi):
         c = self._contexto(path, perfil, pid, iid, wi)
         chips = [html.Button(t, id={"t": "chip", "q": t}, n_clicks=0, type="button") for t in CHIPS[self._chave(c)](c)]
-        rotulo = {"tb": f"Radiografia {iid}", "meta_cardio": "Metadados de Dados clínicos", "meta_imagem": "Metadados de Exames de imagem"}.get(
+        rotulo = {"tb": f"Radiografia {iid}", "meta_cardio": "Metadados de Dados clínicos", "meta_imagem": "Metadados de Exames de imagem",
+                  "calib_cardio": "Calibragem do Modelo"}.get(
             c["view"], "Todos os pacientes" if perfil == "gestao" else f"Paciente {pid}{' · cenário simulado' if wi else ''}")
         aviso = None if self.s.assistente.disponivel() else "Para o Claude responder, defina a variável de ambiente ANTHROPIC_API_KEY no servidor (veja o README)."
         return True, chips, rotulo, aviso

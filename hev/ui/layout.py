@@ -39,6 +39,7 @@ class LayoutPrincipal:
                 html.Div([
                     dcc.Link([svg(ICON["cardio"]), html.Span("Dados Clínicos")], href="/", id="nav-cardio", className="nav-link"),
                     dcc.Link([svg(ICON["meta"]), html.Span("Metadados")], href="/metadados/cardio", id="nav-meta-cardio", className="nav-link nav-sub-link"),
+                    dcc.Link([svg(ICON["calib"]), html.Span("Calibragem do Modelo")], href="/calibragem/cardio", id="nav-calib-cardio", className="nav-link nav-sub-link"),
                 ], className="nav-group"),
                 html.Div([
                     dcc.Link([svg(ICON["tb"]), html.Span("Exames de Imagem")], href="/imagem", id="nav-tb", className="nav-link"),

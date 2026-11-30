@@ -37,6 +37,7 @@ ICON = {
     "meta": "M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
     "chat": "M4 5h16v11H9l-5 4zM8 10h8M8 13h5",
     "ext": "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+    "calib": "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4",
     "zoom": "M10.5 17.5a7 7 0 1 0 0-14a7 7 0 0 0 0 14zM20.5 20.5l-5-5M10.5 7.5v6M7.5 10.5h6",
 }
 
@@ -50,12 +51,14 @@ ROTAS = {
     "/metadados": "meta_cardio",
     "/metadados/cardio": "meta_cardio",
     "/metadados/imagem": "meta_imagem",
+    "/calibragem/cardio": "calib_cardio",
 }
 TITULOS = {
     "cardio": ("Dados Clínicos", "Doença Coronariana", "Doença Coronariana"),
     "tb": ("Exames de Imagem", "Grad-CAM em Radiografia de Tórax", "Radiografias"),
     "meta_cardio": ("Dados Clínicos", "Metadados", None),
     "meta_imagem": ("Exames de Imagem", "Metadados", None),
+    "calib_cardio": ("Dados Clínicos", "Calibragem do Modelo", None),
 }
 
 # Sugestões de pergunta do chat, por tela.

@@ -2,6 +2,7 @@
 from dash import Input, Output, State, no_update
 
 from hev.callbacks.base import GrupoCallbacks
+from hev.ui.paginas.calibragem import PaginaCalibragem
 from hev.ui.paginas.cardio import PaginaCardio
 from hev.ui.paginas.cardio_gestao import PaginaCardioGestao
 from hev.ui.paginas.imagem import PaginaImagem, PaginaImagemGestao
@@ -18,11 +19,12 @@ class CallbacksNavegacao(GrupoCallbacks):
         self.imagem = PaginaImagem(servicos)
         self.imagem_gestao = PaginaImagemGestao(servicos)
         self.metadados = PaginaMetadados(servicos)
+        self.calibragem = PaginaCalibragem(servicos)
 
     def registrar(self):
         self.app.callback(
             Output("content", "children"), Output("eyebrow", "children"), Output("vtitle", "children"), Output("ctrls", "style"),
-            Output("nav-cardio", "className"), Output("nav-meta-cardio", "className"),
+            Output("nav-cardio", "className"), Output("nav-meta-cardio", "className"), Output("nav-calib-cardio", "className"),
             Output("nav-tb", "className"), Output("nav-meta-imagem", "className"),
             Input("url", "pathname"), Input("perfil", "value"), State("st-pid", "data"), State("st-iid", "data"), State("st-mod", "data"),
         )(self.rota)
@@ -38,6 +40,8 @@ class CallbacksNavegacao(GrupoCallbacks):
         view = ROTAS.get(path or "/", "cardio")
         if view == "meta_cardio":
             page = self.metadados.render(area="cardio")
+        elif view == "calib_cardio":
+            page = self.calibragem.render()
         elif view == "meta_imagem":
             page = self.metadados.render(area="imagem")
         elif view == "tb":
@@ -47,8 +51,9 @@ class CallbacksNavegacao(GrupoCallbacks):
         eyebrow, titulo, titulo_gestao = TITULOS[view]
         titulo = titulo_gestao if gestao and titulo_gestao else titulo
         ativo = lambda cond, cls="nav-link": cls + (" active" if cond else "")
-        return (page, eyebrow, titulo, ({"display": "none"} if view.startswith("meta_") else {}),
-                ativo(view in ("cardio", "meta_cardio")), ativo(view == "meta_cardio", "nav-link nav-sub-link"),
+        return (page, eyebrow, titulo, ({"display": "none"} if view.startswith(("meta_", "calib_")) else {}),
+                ativo(view in ("cardio", "meta_cardio", "calib_cardio")), ativo(view == "meta_cardio", "nav-link nav-sub-link"),
+                ativo(view == "calib_cardio", "nav-link nav-sub-link"),
                 ativo(view in ("tb", "meta_imagem")), ativo(view == "meta_imagem", "nav-link nav-sub-link"))
 
     def guarda_modelo(self, m, atual):

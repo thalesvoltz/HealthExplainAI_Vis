@@ -247,8 +247,6 @@ table{margin:0}
 /* imagem */
 .cxr2 .cxr{max-width:none}
 /* upload */
-.upload{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--ink-2);cursor:pointer;background:var(--surface-2)}
-.upload:hover{border-color:var(--accent)}
 /* modal do assistente */
 .modal-content{border-radius:18px;border:0;font-family:var(--font)}
 .modal-title{font-weight:800;font-size:1.1rem}
@@ -1275,7 +1273,8 @@ p,li,td,dd,dt,.explanation,.xai-interpretation,.performance-explanation,.patient
 /* Menu lateral: nome do app e itens sem quebra de linha */
 .brand b{font-size:var(--fs-texto)!important;white-space:nowrap}
 .nav-link{white-space:nowrap}
-@media (min-width:861px){.app{grid-template-columns:228px minmax(0,1fr)}}
+@media (min-width:861px){.app{grid-template-columns:240px minmax(0,1fr)}}
+.nav-sub-link{gap:8px;padding-inline-start:24px!important}
 
 /* Tabelas: os títulos das colunas quebram linha para a tabela caber no cartão */
 .tbl-w th{white-space:normal;vertical-align:bottom}
