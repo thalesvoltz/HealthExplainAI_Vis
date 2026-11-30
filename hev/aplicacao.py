@@ -8,7 +8,6 @@ from hev.callbacks.chat import CallbacksChat
 from hev.callbacks.explicacao import CallbacksExplicacao
 from hev.callbacks.gestao import CallbacksGestao
 from hev.callbacks.imagem import CallbacksImagem
-from hev.callbacks.metadados import CallbacksMetadados
 from hev.callbacks.navegacao import CallbacksNavegacao
 from hev.config import Configuracao
 from hev.servicos import Servicos
@@ -21,7 +20,7 @@ class HealthExplainApp:
     TITULO = "HealthExplainAI Vis"
     FONTES = ["https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"]
     GRUPOS_CALLBACKS = (CallbacksNavegacao, CallbacksCardio, CallbacksExplicacao, CallbacksGestao,
-                        CallbacksImagem, CallbacksMetadados, CallbacksChat)
+                        CallbacksImagem, CallbacksChat)
 
     def __init__(self, config: Configuracao | None = None):
         self.config = config or Configuracao.do_ambiente()

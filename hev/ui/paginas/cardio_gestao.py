@@ -18,8 +18,7 @@ class PaginaCardioGestao(Pagina):
                    html.Div(id="g-metricas", className="performance-metrics"), cls="performance-card foldable"),
             html.Div(id="bands", className="bands"),
             html.Div([html.P(["Cada linha abaixo mostra o risco previsto pelo modelo de classificação escolhido e a cor da faixa: verde, amarelo e vermelho. Clique numa linha para abrir a análise individual. Caso ache necessário, recalibre o range de agrupamento dos riscos no botão ao lado. ", c.info("faixas")]),
-                      # A tela para o médico definir as faixas ainda será feita; por enquanto leva aos metadados.
-                      dcc.Link("Calibrar Modelo", href="/metadados/cardio", className="btn ghost btn-mini", title="Definir as faixas de risco")],
+                      dcc.Link("Calibrar Modelo", href="/calibragem/cardio", className="btn ghost btn-mini", title="Definir as faixas de risco")],
                      className="hint hint-acao"),
             c.card(html.Div([dcc.Input(id="busca", type="text", placeholder="Buscar por ID…", debounce=False, style={"width": "180px"}),
                              html.Label("Sexo", className="sm"),

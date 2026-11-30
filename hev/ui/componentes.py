@@ -87,7 +87,7 @@ class Componentes:
         linhas = [html.Div([html.Div(rot, className="performance-metric-name"), html.Div(fmt.pct(100 * r[k], 1), className="performance-metric-value"),
                             html.Div(desc, className="performance-metric-description")], className="performance-metric-row") for rot, k, desc in itens]
         titulo = html.Div([html.H3(["Métricas de Performance do Algoritmo: ", self.info("metricas")]),
-                           dcc.Link("Calibrar Modelo", href="/metadados/cardio", className="btn ghost btn-mini", title="Ver os metadados dos modelos clínicos")],
+                           dcc.Link("Calibrar Modelo", href="/calibragem/cardio", className="btn ghost btn-mini", title="Abrir a calibragem do modelo")],
                           className="metric-title")
         return html.Div([titulo, html.Div([cabecalho, *linhas], className="performance-metric-list")])
 
