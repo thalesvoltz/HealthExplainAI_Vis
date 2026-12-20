@@ -63,8 +63,11 @@ class CallbacksExplicacao(GrupoCallbacks):
 
     @staticmethod
     def _como_grafico(figura):
-        """Saídas do gráfico quando ele é Plotly (a imagem fica escondida)."""
-        return no_update, no_update, ESCONDE, figura, {}
+        """Saídas do gráfico quando ele é Plotly (a imagem fica escondida).
+
+        A altura vai explícita no contêiner: com config responsive e sem altura, o div colapsa
+        e o SVG do Plotly transborda por cima do conteúdo de baixo."""
+        return no_update, no_update, ESCONDE, figura, {"height": f"{figura.layout.height or 300}px"}
 
     def explica(self, v, metodo, vis, dep, m, pid):
         if not v or m not in self.s.registro.NOMES:
