@@ -1,6 +1,7 @@
 """Exames de imagem (câncer de mama em ultrassonografia): uma imagem com Grad-CAM, SHAP ou LIME (assistencial) e todas as imagens de teste (gestão)."""
 from dash import dcc, html
 
+from hev.dominio.formatacao import FaixaRisco
 from hev.ui.paginas.base import Pagina
 
 METODOS_RX = [("gradcam", "Grad-CAM"), ("shap", "SHAP"), ("lime", "LIME")]
@@ -13,46 +14,84 @@ class PaginaImagem(Pagina):
         c, repo = self.c, self.s.repo
         r = repo.imagem(iid)
         return [
-            c.card(html.Div([html.Span("Imagem", className="eyebrow"),
-                             dcc.Dropdown(id="iid", options=[{"label": f"{x['iid']} · {x['label'].lower()}", "value": x["iid"]} for x in repo.imagens()],
-                                          value=r["iid"], clearable=False, style={"minWidth": "260px"}),
-                             html.Span(id="tb-desc", className="muted sm")], className="hrow")),
-            c.card(html.Div(id="tb-dx", className="dx")),
+            # Mesmo cartão de paciente dos dados clínicos: seletor e detalhes à esquerda, risco previsto à direita.
+            html.Div([html.H2("Paciente")], className="sec-h"),
             html.Div([
-                c.card(html.Div([html.Div([html.P("Explicação Visual · Ultrassonografia de Mama", className="eyebrow"), html.H3(["Onde o Modelo Olhou ", html.Span(id="tb-info")])]),
-                                 html.Div([html.Div([html.Span("Método", className="ctl-label"),
+                c.card(html.Div([
+                    html.Div([html.Div([dcc.Dropdown(id="iid", options=[{"label": x["iid"], "value": x["iid"]} for x in repo.imagens()],
+                                                     value=r["iid"], clearable=False, style={"width": "130px"})], className="pt-sel"),
+                              html.Div(id="tb-desc", className="patient-details")]),
+                    html.Div(id="tb-dx", className="risk"),
+                ], className="pt")),
+            ], className="top-clinical-grid sem-modelo"),
+            # Título fora do cartão, como "Contribuição das Variáveis para a Previsão" nos dados clínicos.
+            html.Div([html.H2(["Contribuição das Regiões para a Previsão ", html.Span(id="tb-info")])], className="sec-h"),
+            html.Div([
+                c.card(html.Div([html.Div([html.Div([html.Span("Método", className="ctl-label"),
                                                      dcc.Dropdown(id="rx-metodo", options=[{"label": n, "value": k} for k, n in METODOS_RX], value="gradcam",
                                                                   clearable=False, searchable=False, style={"width": "160px"})], className="xai-control")],
                                           className="xai-control-row rx-controles")], className="card-h"),
                        html.Div(id="tb-vis"),
                        html.Div(id="tb-scale"),
                        html.P(id="tb-hint", className="explanation xai-interpretation")),
-                c.card(html.Div(id="tb-side")),
-            ], className="g2"),
+            ]),
         ]
 
 
 class PaginaImagemGestao(Pagina):
     """Visão de gestão: as imagens de teste, as métricas do modelo e os gráficos de desempenho."""
 
+    @staticmethod
+    def _texto_desfecho(imagens):
+        """Leitura do gráfico "Desfecho por Faixa de Risco", no mesmo formato da gestão dos dados clínicos."""
+        conta = {}
+        for k in ("alto", "mod", "baixo"):
+            g = [r for r in imagens if FaixaRisco.de(r["p"] * 100).k == k]
+            conta[k] = (len(g), sum(int(r["target"]) for r in g))
+        em_10 = lambda n, d: round(10 * d / n) if n else 0
+
+        def proporcao(n, d):
+            x = em_10(n, d)
+            return "praticamente todas" if x >= 10 else "quase nenhuma" if x <= 0 else f"cerca de {x} em cada 10"
+
+        eram = lambda d: f"{d} {'era' if d == 1 else 'eram'}"
+        item = lambda cor, classe, texto: html.Li([html.B(cor, className=f"desf-cor {classe}"), " ", texto])
+        n, d = conta["alto"]
+        x = em_10(n, d)
+        leitura = ("quando o modelo diz vermelho, quase sempre acerta." if x >= 9 else
+                   "quando o modelo diz vermelho, acerta na maioria das vezes." if x >= 7 else
+                   "o vermelho erra com frequência: muitas dessas lesões não eram malignas.")
+        itens = [item(f"Vermelho, {n} imagens:", "c-alto", f"{eram(d)} de lesão maligna, {proporcao(n, d)}. Ou seja, {leitura}")]
+        n, d = conta["mod"]
+        itens.append(item(f"Amarelo, {n} imagens:", "c-mod", f"{eram(d)} de lesão maligna, {proporcao(n, d)}. Aqui o modelo fica em cima do muro: "
+                                                             "olhando só o risco, não dá para saber qual lesão é maligna."))
+        n, d = conta["baixo"]
+        itens.append(item(f"Verde, {n} imagens:", "c-baixo",
+                          (f"{eram(d)} de lesão maligna mesmo assim. {'É uma lesão' if d == 1 else 'São lesões'} que o modelo classificou como baixo risco e que "
+                           f"{'poderia' if d == 1 else 'poderiam'} deixar de ser {'investigada' if d == 1 else 'investigadas'}. Este é o número que mais merece atenção.") if d else
+                          "nenhuma era de lesão maligna. O verde não deixou passar nenhuma lesão maligna."))
+        return [html.P("Este gráfico mostra se as cores acertam. Para cada cor, conferimos no rótulo da base quantas imagens eram de lesão maligna de verdade."),
+                html.Ul(itens)]
+
     def render(self):
         c, F, repo = self.c, self.s.figuras, self.s.repo
-        info = repo.info_rx()
-        n = info["n"]
         return [
-            html.Div([html.Div([html.P("Exames de Imagem · Câncer de Mama", className="eyebrow"), html.H2("Ultrassonografias de Teste", className="big-h")]),
-                      html.Span(f"{n['teste']} imagens · DenseNet121 pronta (Doerrich)", className="muted sm")], className="sec-h"),
-            c.card(c.metricas_desempenho(repo.metricas_rx(), html.P(
-                f"Modelo pronto, treinado pelo autor com {n['treino']} imagens do BreastMNIST. As métricas são medidas aqui nas {n['teste']} imagens de teste "
-                f"({info['malignas_teste']} malignas), que o modelo não viu no treino.", className="explanation"), imagem=True),
-                   cls="performance-card"),
+            # Mesmo bloco da gestão dos dados clínicos: título, cartão recolhível com o modelo e as métricas.
+            html.Div(html.H2("Determine o Modelo de Deep Learning:", className="pick-h"), className="sec-h"),
+            c.card(c.recolhivel("Modelo e Métricas de Performance"),
+                   html.Div([dcc.RadioItems(id="modelo-rx", options=[{"label": "DenseNet121", "value": "densenet121"}], value="densenet121",
+                                            className="model-options", inline=False)], className="hrow modelbar"),
+                   html.Div(c.metricas_desempenho(repo.metricas_rx(), imagem=True), className="performance-metrics"),
+                   cls="performance-card foldable"),
             html.Div(id="tbands", className="bands"),
             html.Div(html.P(["Cada linha abaixo mostra a probabilidade de lesão maligna prevista pelo modelo e a cor da faixa: verde, amarelo e vermelho. "
                              "Clique numa linha para abrir a imagem com as explicações. ", c.info("faixas")]), className="hint"),
             c.card(html.Div([html.Span(className="sp"), html.Span(id="n-rx", className="tiny")], className="hrow"),
                    html.Div(id="tab-rx", className="tbl-w"),
                    html.Div(html.Button(id="more-rx", className="btn", type="button"), id="more-rx-box", className="hrow", style={"justifyContent": "center"})),
-            c.card(html.H3(["Probabilidade por Rótulo ", c.info("strip")]), dcc.Graph(id="strip", figure=F.faixa_rx(), config=F.CFG)),
+            html.Div(html.H2("Visão da População"), className="sec-h"),
+            c.card(html.H3(["Desfecho por Faixa de Risco ", c.info("desfecho_rx")]), dcc.Graph(id="rx-desf", figure=F.desfecho_faixa_rx(repo.imagens()), config=F.CFG),
+                   html.Div(self._texto_desfecho(repo.imagens()), className="explanation desf-txt")),
             html.Div(html.H2("Gráficos de Desempenho"), className="sec-h"),
             c.card(
                 html.Div([html.Div([html.Span("Defina o seu gráfico:", className="ctl-label"),

@@ -13,26 +13,28 @@ INFO = {
     "roc": ("Curva ROC", "A curva mostra como o modelo equilibra o Recall (sensibilidade) e os falsos positivos em diferentes pontos de corte. Recall é a capacidade de encontrar pacientes com doença. Falso positivo é classificar como doente quem não tem. Quanto mais próxima a curva do canto superior esquerdo, melhor. AUC 0,5 indica desempenho semelhante ao acaso e 1,0 separação perfeita."),
     "calib": ("Calibração", "Os pacientes são divididos em grupos pelo risco previsto e a proporção real de doença é comparada a esse risco. Quando os pontos ficam próximos da linha diagonal, um risco previsto de 40%, por exemplo, corresponde aproximadamente a doença em 40% dos pacientes desse grupo."),
     "matriz": ("Matriz de Confusão", "A matriz resume acertos e erros ao usar o corte de 50%. VP são doentes corretamente identificados. FN são doentes não identificados. FP são alarmes em pacientes sem doença. VN são ausências corretamente identificadas."),
-    "metricas": ("Métricas", "Valores informados pelo autor do modelo no teste dele e valores medidos aqui. A base inclui pacientes usados no treino do autor, por isso pode parecer melhor do que seria em pacientes novos."),
+    "roc_rx": ("Curva ROC", "A curva mostra como o modelo equilibra o Recall (sensibilidade) e os falsos positivos em diferentes pontos de corte. Recall é a capacidade de encontrar lesões malignas. Falso positivo é classificar como maligna uma lesão benigna ou normal. Quanto mais próxima a curva do canto superior esquerdo, melhor. AUC 0,5 indica desempenho semelhante ao acaso e 1,0 separação perfeita."),
+    "matriz_rx": ("Matriz de Confusão", "A matriz resume acertos e erros ao usar o corte de 50%. VP são lesões malignas corretamente identificadas. FN são lesões malignas não identificadas. FP são alarmes em imagens benignas ou normais. VN são imagens benignas ou normais corretamente identificadas."),
+    "metricas": ("Métricas de Performance", "Indicam o quanto o modelo acerta ao classificar os casos. Cada métrica olha o desempenho por um ângulo diferente: acertos no geral, alarmes corretos, casos encontrados e capacidade de separar as classes."),
     "m_auc": ("AUC-ROC (Área sob a Curva ROC)", "Mede o quanto o modelo consegue separar quem tem doença de quem não tem. 50% equivale a tirar no cara ou coroa e 100% é a separação perfeita. Não depende do ponto de corte."),
     "m_acc": ("Acurácia (Accuracy)", "De cada 100 pacientes, quantos o modelo classificou certo (com ou sem doença), usando o corte de 50%. (VP + VN) / total."),
     "m_prec": ("Precisão (Precision)", "De cada 100 pacientes que o modelo apontou como doentes, quantos têm a doença de fato. Quanto maior, menos alarmes falsos. VP / (VP + FP)."),
     "m_f1": ("F1 Score", "Média harmônica entre Precisão e Recall. Só fica alto quando o modelo encontra os doentes e, ao mesmo tempo, erra pouco ao apontá-los."),
     "m_sens": ("Recall (Sensibilidade)", "De cada 100 pacientes que têm a doença, quantos o modelo encontrou. Quanto maior, menos doentes passam despercebidos. VP / (VP + FN)."),
-    "metricas_rx": ("Métricas do Modelo de Imagem", "Medidas nas 156 ultrassonografias de teste do BreastMNIST, que o modelo não viu no treino, com o corte de 50%. A classe positiva é maligno."),
+    "metricas_rx": ("Métricas de Performance", "Indicam o quanto o modelo acerta ao classificar os casos. Cada métrica olha o desempenho por um ângulo diferente: acertos no geral, alarmes corretos, casos encontrados e capacidade de separar as classes."),
     "faixas": ("Faixas de Risco", FaixaRisco.descricao),  # função: o texto segue os limites atuais
     "desfecho": ("Desfecho por Faixa", "Para cada faixa de risco do modelo, quantos pacientes tinham de fato doença na angiografia. Se as faixas fazem sentido, a vermelha deve ter muito mais doentes que a verde."),
     "fatores": ("Fatores que Mais Pesam na População", "Explicação global do modelo, com todos os pacientes da base. As variáveis estão em ordem de peso: "
                 "no topo, as que mais mudam o risco previsto, em média."),
-    "gradcam": ("Grad-CAM", "Usa a atenção interna da rede para gerar um mapa de calor (biblioteca pytorch-grad-cam). Cores quentes marcam as áreas que mais pesaram para a classe prevista (maligno ou benigno). Não é o contorno da lesão: é onde o modelo prestou atenção."),
-    "shap_rx": ("SHAP em Imagem", "Desfoca partes da imagem, de blocos grandes a pequenos, e mede quanto a probabilidade de maligno muda. Vermelho empurra para maligno e azul, para benigno. A figura é a do próprio SHAP (image_plot). É a mesma ideia do SHAP dos dados clínicos, com áreas da imagem no lugar de variáveis."),
-    "lime_rx": ("LIME em Imagem", "Divide a imagem em regiões de pixels parecidos (superpixels), apaga combinações delas, observa as previsões e ajusta um modelo simples ao redor desta imagem. Mostra as 5 regiões de maior peso: verde apoia a decisão do modelo e vermelho a contraria. A figura é a do próprio LIME. É a mesma ideia do LIME dos dados clínicos, com regiões no lugar de regras."),
+    "gradcam": ("Grad-CAM", "Usa a atenção interna da rede para gerar um mapa de calor. Cores quentes marcam as áreas que mais pesaram para a classe prevista (maligno ou benigno). Não é o contorno da lesão, é onde o modelo prestou atenção para tomar a decisão."),
+    "shap_rx": ("SHAP (Partition Explainer)", "Desfoca partes da imagem, de blocos grandes a pequenos, e mede quanto a probabilidade de maligno muda. Vermelho empurra para maligno e azul, para benigno."),
+    "lime_rx": ("LIME com Superpixels", "Divide a imagem em regiões de pixels parecidos (superpixels), apaga combinações delas, observa as previsões e ajusta um modelo simples ao redor desta imagem. Mostra as 5 regiões de maior peso: verde apoia a decisão do modelo e vermelho a contraria."),
     "probs": ("Probabilidades", "Saída da DenseNet121 pronta (Doerrich) para as duas classes. O corte usado é 50%."),
     "fonte": ("Conjunto de Teste", "O BreastMNIST já vem dividido em treino, validação e teste. Todas as imagens mostradas aqui são do teste: o modelo não as viu no treino."),
     "force": ("Force Plot (SHAP)", "Explica a previsão deste paciente: parte do valor base (média do modelo) e mostra as variáveis que empurram para cima (vermelho) e para baixo (azul) até chegar ao valor previsto, f(x)."),
     "bar": ("Bar Plot (SHAP)", "Explica a previsão deste paciente: cada barra é uma variável, com o quanto ela aumentou (vermelho) ou reduziu (azul) a probabilidade prevista em relação ao valor base (+0,10 = 10 pontos percentuais). As variáveis de menor efeito aparecem somadas na última linha."),
     "waterfall": ("Waterfall Plot (SHAP)", "Explica a previsão deste paciente passo a passo: começa no valor base, E[f(X)] (média do modelo), embaixo, e soma o efeito de uma variável por linha até chegar ao valor previsto, f(x), no topo. Vermelho soma risco e azul subtrai."),
-    "strip": ("Probabilidade por Rótulo", "Cada ponto é uma imagem de teste. Pontos azuis à direita do corte e vermelhos à esquerda são erros do modelo. Clique num ponto para abrir a imagem."),
+    "desfecho_rx": ("Desfecho por Faixa", "Para cada faixa de risco do modelo, quantas imagens eram de fato de lesão maligna no rótulo da base. Se as faixas fazem sentido, a vermelha deve ter muito mais lesões malignas que a verde."),
 }
 
 # Caminhos SVG dos ícones do menu lateral.
@@ -60,7 +62,7 @@ ROTAS = {
 }
 TITULOS = {
     "cardio": ("Dados Clínicos", "Doença Coronariana", "Doença Coronariana"),
-    "tb": ("Exames de Imagem", "Explicações em Ultrassonografia de Mama", "Ultrassonografias"),
+    "tb": ("Exames de Imagem", "Ultrassonografia de Mama", "Ultrassonografia de Mama"),
     "meta_cardio": ("Dados Clínicos", "Metadados", None),
     "meta_imagem": ("Exames de Imagem", "Metadados", None),
     "calib_cardio": ("Dados Clínicos", "Calibragem do Modelo", None),

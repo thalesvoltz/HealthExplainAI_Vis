@@ -1440,3 +1440,9 @@ p,li,td,dd,dt,.explanation,.xai-interpretation,.performance-explanation,.patient
 .scale-lime i.lime-nao{flex:0 0 22px;height:12px;background:#FF0000;outline:2px solid #FFFF00;margin-left:10px}
 .shap-fig{width:100%}
 .shap-fig img{width:100%;height:auto;display:block}
+#tb-vis .rx-zoom{width:calc(100% - 104px);max-width:640px;margin:0 auto}
+#tb-vis .rx-zoom.shap-fig{max-width:560px}
+#tb-vis .rx-zoom>.zoom-btn{top:0;right:-52px}
+.zoom-stage.lado{gap:16px;cursor:zoom-in}
+.zoom-stage.lado img{position:static}
+#tb-scale .scale{max-width:640px;margin-left:auto;margin-right:auto}

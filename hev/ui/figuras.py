@@ -1,5 +1,4 @@
 """Gráficos Plotly, todos no tema claro."""
-import numpy as np
 import plotly.graph_objects as go
 
 from hev.dominio.formatacao import FaixaRisco
@@ -43,21 +42,19 @@ class FabricaFiguras:
         fig.update_yaxes(range=[0, 1], tickformat=".0%", title_text="Recall", scaleanchor="x", scaleratio=1)
         return fig
 
-    def faixa_rx(self):
-        """Uma linha por rótulo da base, cada ponto é uma imagem de teste (com dispersão vertical para não sobrepor)."""
-        imagens = self._repo.imagens()
-        rng = np.random.default_rng(7)
-        fig = go.Figure()
-        for alvo, cor, nome in [(0, AZUL, "Benigno ou normal na base"), (1, VERM, "Maligno na base")]:
-            g = [r for r in imagens if int(r["target"]) == alvo]
-            fig.add_trace(go.Scatter(x=[r["p"] for r in g], y=alvo + rng.uniform(-0.25, 0.25, len(g)), mode="markers",
-                                     marker=dict(size=9, color=cor, opacity=.75, line=dict(color="white", width=.8)), name=nome,
-                                     customdata=[[r["iid"], r["label"]] for r in g],
-                                     hovertemplate="<b>%{customdata[0]}</b><br>Probabilidade %{x:.1%}<br>Rótulo: %{customdata[1]}<extra></extra>"))
-        fig.add_vline(x=0.5, line=dict(color=INK3, dash="dot"), annotation_text="corte 50%", annotation_position="top")
-        self._base(fig, 300, showlegend=True, legend=dict(orientation="h", y=-0.2), margin=dict(l=10, r=10, t=24, b=10))
-        fig.update_xaxes(range=[-0.02, 1.02], tickformat=".0%")
-        fig.update_yaxes(tickvals=[0, 1], ticktext=["Benigno ou normal", "Maligno"], range=[-0.5, 1.5], automargin=True, zeroline=False)
+    def desfecho_faixa_rx(self, imagens):
+        """Mesmo gráfico de "Desfecho por Faixa de Risco" dos dados clínicos, com as imagens de teste e o rótulo da base (maligno)."""
+        linhas = []
+        for k, t, cor in [("alto", "Alto risco", VERM), ("mod", "Risco moderado", AMBAR), ("baixo", "Baixo risco", VERDE)]:
+            g = [r for r in imagens if FaixaRisco.de(r["p"] * 100).k == k]
+            n, dn = len(g), sum(int(r["target"]) for r in g)
+            linhas.append((f"{t} ({n})", 100 * dn / (n or 1), cor, dn, n))
+        fig = go.Figure(go.Bar(y=[r[0] for r in linhas], x=[r[1] for r in linhas], orientation="h", marker=dict(color=[r[2] for r in linhas], cornerradius=4),
+                               text=[fmt.pct(r[1]) for r in linhas], textposition="outside", cliponaxis=False,
+                               customdata=[[r[3], r[4]] for r in linhas], hovertemplate="%{y}<br>%{customdata[0]} de %{customdata[1]} malignas<extra></extra>"))
+        self._base(fig, 170, margin=dict(l=10, r=40, t=16, b=10))
+        fig.update_yaxes(autorange="reversed", showgrid=False, automargin=True)
+        fig.update_xaxes(range=[0, 105], ticksuffix="%")
         return fig
 
     def calibracao(self, p, y, k=5):

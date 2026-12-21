@@ -22,6 +22,8 @@
 
     var palco = document.createElement("div");
     palco.className = "zoom-stage";
+    // Bloco .zoom-lado: as imagens aparecem lado a lado (original e mapa), não sobrepostas.
+    if (bloco.classList.contains("zoom-lado")) return abrirLado(imgs, palco);
     imgs.forEach(function (im, i) {
       var c = document.createElement("img");
       c.src = im.src;
@@ -43,6 +45,35 @@
     window.addEventListener("resize", dimensionar);
     palco.addEventListener("click", function (e) { e.stopPropagation(); overlay.classList.toggle("real"); dimensionar(); });
 
+    montar(palco);
+  }
+
+  function abrirLado(imgs, palco) {
+    palco.classList.add("lado");
+    var copias = imgs.map(function (im) {
+      var c = document.createElement("img");
+      c.src = im.src; c.alt = im.alt || "";
+      palco.appendChild(c);
+      return c;
+    });
+    function dimensionar() {
+      if (!overlay) return;
+      var n = copias.length, gap = 16 * (n - 1);
+      copias.forEach(function (c) {
+        if (!c.naturalWidth) return;
+        var cabe = Math.min((window.innerWidth - 48 - gap) / (n * c.naturalWidth), (window.innerHeight - 96) / c.naturalHeight);
+        var w = c.naturalWidth * cabe * (overlay.classList.contains("real") ? 2 : 1);
+        c.style.width = w + "px"; c.style.height = (w * c.naturalHeight / c.naturalWidth) + "px";
+      });
+    }
+    copias.forEach(function (c) { if (c.complete) setTimeout(dimensionar); else c.addEventListener("load", dimensionar); });
+    aoRedimensionar = dimensionar;
+    window.addEventListener("resize", dimensionar);
+    palco.addEventListener("click", function (e) { e.stopPropagation(); overlay.classList.toggle("real"); dimensionar(); });
+    montar(palco);
+  }
+
+  function montar(palco) {
     var x = document.createElement("button");
     x.type = "button"; x.className = "zoom-close"; x.textContent = "×";
     x.setAttribute("aria-label", "Fechar");
