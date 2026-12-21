@@ -72,15 +72,16 @@ class Componentes:
         """Lista de definição (termo: valor)."""
         return html.Dl(sum([[html.Dt(k), html.Dd(v)] for k, v in pares], []), className="meta")
 
-    def metricas_desempenho(self, r):
-        """Lista Métrica | Valor | Interpretação do modelo escolhido (r = RegistroModelos.metricas). A interpretação usa os valores dele."""
+    def metricas_desempenho(self, r, nota=None):
+        """Lista Métrica | Valor | Interpretação do modelo escolhido (r = RegistroModelos.metricas). A interpretação usa os valores dele.
+        `nota`: linha com a configuração de treino (calibragem) mostrada abaixo do título."""
         n = lambda k: round(100 * r[k])
         itens = [
-            ("AUC-ROC", "auc", "Capacidade de separar pacientes com e sem doença: 50% equivale ao acaso e 100% à separação perfeita."),
             ("Acurácia", "acc", f"Acerta cerca de {n('acc')} de cada 100 classificações."),
-            ("Sensibilidade", "sens", f"Encontra cerca de {n('sens')} de cada 100 pacientes com doença; deixa passar {100 - n('sens')}."),
-            ("Especificidade", "espec", f"Reconhece cerca de {n('espec')} de cada 100 pacientes sem doença; dá alarme falso em {100 - n('espec')}."),
-            ("F1", "f1", "Equilíbrio entre identificar doentes e reduzir falsos alarmes."),
+            ("Precisão", "prec", f"De cada 100 pacientes que o modelo aponta como doentes, cerca de {n('prec')} têm a doença de fato."),
+            ("Recall", "sens", f"Encontra cerca de {n('sens')} de cada 100 pacientes com doença e deixa passar {100 - n('sens')}."),
+            ("F1 Score", "f1", "Equilíbrio entre Precisão e Recall: só é alto quando os dois são altos."),
+            ("AUC-ROC", "auc", "Capacidade de separar pacientes com e sem doença: 50% equivale ao acaso e 100% à separação perfeita."),
         ]
         cabecalho = html.Div([html.Div("Métrica", className="performance-metric-name"), html.Div("Valor", className="performance-metric-value"),
                               html.Div("Interpretação", className="performance-metric-description")], className="performance-metric-row performance-metric-heading")
@@ -89,7 +90,7 @@ class Componentes:
         titulo = html.Div([html.H3(["Métricas de Performance do Algoritmo: ", self.info("metricas")]),
                            dcc.Link("Calibrar Modelo", href="/calibragem/cardio", className="btn ghost btn-mini", title="Abrir a calibragem do modelo")],
                           className="metric-title")
-        return html.Div([titulo, html.Div([cabecalho, *linhas], className="performance-metric-list")])
+        return html.Div([titulo, nota, html.Div([cabecalho, *linhas], className="performance-metric-list")])
 
     @staticmethod
     def matriz_confusao(linhas, rotulos):

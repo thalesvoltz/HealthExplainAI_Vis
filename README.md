@@ -13,7 +13,7 @@ Nos exames de imagem o modelo é pronto, do Hugging Face.
 
 | Módulo | Dados | Modelo pronto | Explicação |
 |---|---|---|---|
-| Dados clínicos (cardiologia) | [xaitalk/heart-disease-cleveland](https://huggingface.co/datasets/xaitalk/heart-disease-cleveland) (UCI, 297 pacientes) | [saiyko/heart-disease-onnx](https://huggingface.co/saiyko/heart-disease-onnx) + modelos treinados aqui (scikit-learn, XGBoost) | SHAP (summary, force, dependence) e LIME |
+| Dados clínicos (cardiologia) | [xaitalk/heart-disease-cleveland](https://huggingface.co/datasets/xaitalk/heart-disease-cleveland) (UCI, 297 pacientes) | [saiyko/heart-disease-onnx](https://huggingface.co/saiyko/heart-disease-onnx) + modelos treinados aqui (scikit-learn, XGBoost) | SHAP (force, bar e waterfall plot do paciente; summary plot na gestão) e LIME |
 | Exames de imagem (tuberculose) | [Rahman](https://huggingface.co/datasets/realsudarshan/chest-xray-tb-pneumonia) e [Montgomery](https://huggingface.co/datasets/Famatsu123/Montgomery), 60 radiografias | [JRLR22/rt26-models](https://huggingface.co/JRLR22/rt26-models) (DenseNet121) | Grad-CAM |
 
 ## Rodar no computador
@@ -35,7 +35,7 @@ Para incluir um modelo novo: crie uma subclasse de `ModeloClassificacao` num arq
 e adicione-a em `RegistroModelos.CLASSES`. A tela, as métricas e as explicações passam a oferecê-lo.
 
 Variáveis opcionais: `PORT` (padrão 8050), `HOST` (padrão 127.0.0.1; use 0.0.0.0 para acesso pela rede),
-`DEBUG=1` (recarrega ao editar), `AQUECER=0` (não pré-calcula os modelos).
+`DEBUG=0` (desliga o recarregamento automático, que vem ligado: ao salvar um .py o servidor reinicia e a página se atualiza sozinha), `AQUECER=0` (não pré-calcula os modelos).
 
 ## Agente conversacional
 
@@ -80,7 +80,7 @@ hev/
   modelos/xgboost_modelo.py     ModeloXGBoost
   modelos/registro.py           RegistroModelos: cria cada modelo sob demanda, salva/carrega de data/model_cache/, métricas
   xai/render.py                 RenderizadorPng: matplotlib para PNG, com trava entre threads
-  xai/shap_servico.py           ServicoShap: summary e dependence (PNG), force plot (Plotly) e árvore
+  xai/shap_servico.py           ServicoShap: force, bar, waterfall e summary plot (gráficos nativos do SHAP, em PNG) e árvore
   xai/lime_servico.py           ServicoLime: gráfico (Plotly) e texto numa única execução
   assistente/agente.py          AssistenteClaude e FerramentasAgente (Claude com ferramentas)
   ui/textos.py                  textos de ajuda, ícones, rotas e sugestões do chat

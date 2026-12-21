@@ -11,16 +11,27 @@ ESCONDE = {"display": "none"}
 class CallbacksExplicacao(GrupoCallbacks):
 
     METODOS = [{"label": "SHAP", "value": "shap"}, {"label": "LIME", "value": "lime"}]
+    # "Como interpretar" de cada gráfico local do SHAP (seguido dos fatores do paciente)
+    EXPLICA_LOCAL = {
+        "force": "O gráfico mostra como as características do paciente alteraram a previsão em relação ao valor base, a média do modelo. "
+                 "As vermelhas empurram o risco para cima e as azuis, para baixo, até chegar à previsão, f(x). "
+                 "Os valores estão em probabilidade: 0,13 corresponde a 13%.",
+        "bar": "Cada barra mostra quanto uma característica deste paciente mudou a probabilidade prevista em relação ao valor base. "
+               "+0,10 corresponde a 10 pontos percentuais a mais. Barras vermelhas, à direita, aumentaram o risco, e as azuis, à esquerda, reduziram. "
+               "As de maior efeito ficam no topo, e as de menor efeito aparecem somadas na última linha.",
+        "waterfall": "O gráfico parte do valor base, E[f(X)], embaixo, e soma o efeito de cada característica deste paciente, uma por linha, "
+                     "até chegar à previsão, f(x), no topo. Barras vermelhas somam risco e azuis subtraem. +0,10 corresponde a 10 pontos percentuais.",
+    }
 
     def registrar(self):
         self.app.callback(Output("xai", "options"), Output("xai", "value"), Output("xai-label", "children"),
                           Input("modelo", "data"), State("xai", "value"))(self.opcoes_metodo)
         self.app.callback(Output("xai-img", "src"), Output("xai-img", "className"), Output("xai-img", "style"),
-                          Output("xai-graph", "figure"), Output("xai-graph", "style"),
+                          Output("xai-html", "srcDoc"), Output("xai-html", "style"),
                           Output("xai-cap", "children"), Output("xai-foot", "children"),
-                          Output("xai-info", "children"), Output("shapv-box", "style"), Output("dep-box", "style"),
-                          Input("st-cen", "data"), Input("xai", "value"), Input("shapv", "value"), Input("dep-f", "value"), Input("modelo", "data"),
-                          State("pid", "value"))(self.explica)
+                          Output("xai-info", "children"), Output("shapv-box", "style"), Output("limev-box", "style"),
+                          Input("st-cen", "data"), Input("xai", "value"), Input("shapv", "value"), Input("limev", "value"),
+                          Input("modelo", "data"), State("pid", "value"))(self.explica)
         self.app.callback(Output("perf", "children"), Input("modelo", "data"), Input("perf-view", "value"))(self.desempenho)
 
     # ---------------------------------------------------------------- explicação
@@ -57,24 +68,20 @@ class CallbacksExplicacao(GrupoCallbacks):
         return html.P([html.B("Como interpretar: "), *partes], className="explanation xai-interpretation")
 
     @staticmethod
-    def _como_imagem(src, classe="xai-img"):
-        """Saídas do gráfico quando ele é uma imagem PNG (o gráfico Plotly fica escondido)."""
-        return src, classe, {}, no_update, ESCONDE
+    def _saida(foot, ajuda, png=None, classe="xai-img", pagina=None, menu=None):
+        """Saídas do callback: o gráfico é uma imagem PNG ou, no explanation plot do LIME, uma página HTML num quadro.
+        `menu` diz qual menu de visualização aparece ("shap" ou "lime")."""
+        if pagina is None:
+            grafico = (png, classe, {}, no_update, ESCONDE)
+        else:
+            grafico = (no_update, no_update, ESCONDE, pagina, {})
+        return (*grafico, "", foot, ajuda, {} if menu == "shap" else ESCONDE, {} if menu == "lime" else ESCONDE)
 
-    @staticmethod
-    def _como_grafico(figura):
-        """Saídas do gráfico quando ele é Plotly (a imagem fica escondida).
-
-        A altura vai explícita no contêiner: com config responsive e sem altura, o div colapsa
-        e o SVG do Plotly transborda por cima do conteúdo de baixo."""
-        return no_update, no_update, ESCONDE, figura, {"height": f"{figura.layout.height or 300}px"}
-
-    def explica(self, v, metodo, vis, dep, m, pid):
+    def explica(self, v, metodo, vis, vis_lime, m, pid):
         if not v or m not in self.s.registro.NOMES:
             return (no_update,) * 10
         shap, info = self.s.shap, self.c.info
         cenario = tuple(sorted((k, float(x)) for k, x in v.items()))
-        raiz = m
         m = self.s.registro.chave_paciente(m, self.s.repo.paciente_ou_primeiro(pid)["pid"])  # o mesmo modelo do risco mostrado
         if self.s.registro.instancia(m).mostra_arvore:
             png, r = shap.arvore(m, cenario)
@@ -88,28 +95,28 @@ class CallbacksExplicacao(GrupoCallbacks):
                 ], className="tree-sum"),
                 html.P("Caminho do paciente nesta árvore:", className="explanation"),
                 html.Ol([html.Li(p) for p in r["passos"]], className="tree-path"),
-                self._texto(["Cada caixa faz uma pergunta. Se a resposta for sim, o paciente segue para a esquerda; se for não, para a direita. "
+                self._texto(["Cada caixa faz uma pergunta. Se a resposta for sim, o paciente segue para a esquerda. Se for não, para a direita. "
                             "O caminho dele está em destaque, até a folha final, que mostra quantos pacientes de treino daquela folha tinham doença. "
                             "Esta é só uma das 300 árvores: cada uma vê os dados de um jeito, e o risco final é a média de todas. Por isso o resultado desta árvore pode ser bem diferente do final."]),
             ])
-            return (*self._como_imagem(png, "xai-img tree"), "", foot, info("arvore"), ESCONDE, ESCONDE)
+            return self._saida(foot, info("arvore"), png, "xai-img tree")
         if metodo == "lime":
             r = self.s.lime.explicar(m, cenario)
+            if vis_lime == "html":
+                foot = ("A visualização da biblioteca LIME tem três partes. À esquerda, a probabilidade prevista para cada classe. "
+                        "No centro, as regras encontradas para este paciente e o peso de cada uma: em laranja, à direita, as que favorecem \"Com doença\", e "
+                        "em azul, à esquerda, as que favorecem \"Sem doença\". À direita, o valor do paciente em cada variável "
+                        f"(\"Sim\" quando a regra vale para ele), na cor do lado para onde ela empurrou. {r.texto}")
+                return self._saida(self._texto(foot), info("lime_html"), pagina=r.html, menu="lime")
             foot = [f"Cada regra descreve uma condição encontrada para este paciente. Barras verdes aumentam a probabilidade de doença. Barras vermelhas reduzem essa estimativa. {r.texto}"]
-            return (*self._como_imagem(r.png), "", self._texto(foot), info("lime"), ESCONDE, ESCONDE)
-        if vis == "force":
-            texto = shap.interpretacao(m, cenario, "force")
-            foot = [self._fatores(m, cenario), self._texto(f"O gráfico mostra como as características do paciente alteraram a previsão em relação ao valor médio. {texto}")]
-            return (*self._como_grafico(shap.force(m, cenario)), "", foot, info("force"), {}, ESCONDE)
-        if vis == "dep":
-            texto = shap.interpretacao(m, cenario, "dep", dep)
-            foot = self._texto("Cada ponto representa um paciente da base. O eixo horizontal mostra o valor da variável escolhida. O eixo vertical mostra quanto ela alterou a previsão em relação à média. "
-                               f"A cor representa outra variável que interage com ela. {texto} Tendências ascendentes indicam associação com maior contribuição ao risco. Não confirmam relação causal.")
-            return (*self._como_imagem(shap.dependence(raiz, dep)), "", foot, info("dep"), {}, {})
-        texto = shap.interpretacao(m, cenario, "summary")
-        foot = [self._fatores(m, cenario),
-                self._texto(f"O gráfico mostra como as características do paciente influenciam a previsão. À direita estão as características que aumentaram o risco. À esquerda, as que reduziram. {texto}")]
-        return (*self._como_imagem(shap.summary(raiz)), "", foot, info("summary"), {}, ESCONDE)
+            return self._saida(self._texto(foot), info("lime"), r.png, menu="lime")
+        # SHAP: só explicações locais (deste paciente)
+        vis = vis if vis in self.EXPLICA_LOCAL else "force"
+        texto = shap.interpretacao(m, cenario)
+        foot = self._texto(f"{self.EXPLICA_LOCAL[vis]} {texto}")
+        if vis == "force":  # o force plot só escreve os efeitos maiores; a lista de fatores completa a leitura
+            foot = [self._fatores(m, cenario), foot]
+        return self._saida(foot, info(vis), shap.grafico_local(m, cenario, vis), f"xai-img shap-local {vis}", menu="shap")
 
     # ---------------------------------------------------------------- desempenho
     def desempenho(self, m, vis):

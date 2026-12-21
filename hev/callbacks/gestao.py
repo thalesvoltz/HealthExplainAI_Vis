@@ -62,7 +62,7 @@ class CallbacksGestao(GrupoCallbacks):
         bandas = self.c.bandas(list(risco.values()), faixa, "band", [("alto", "Alto risco"), ("mod", "Risco moderado"), ("baixo", "Baixo risco")], "dos pacientes")
         return (bandas, tabela, f"{len(L)} paciente(s)", f"Mostrar mais {self.PAGINA} de {resto}",
                 ({"justifyContent": "center"} if resto > 0 else {"display": "none"}),
-                F.desfecho_faixa(P, risco), F.distribuicao(list(risco.values())), self.s.shap.importancia(m),
+                F.desfecho_faixa(P, risco), F.distribuicao(list(risco.values())), self.s.shap.summary(m),
                 f"Risco previsto por {reg.nome(m)} em toda a base")
 
     def explica_desfecho(self, m):
@@ -107,7 +107,11 @@ class CallbacksGestao(GrupoCallbacks):
                        "quantos pacientes tinham a doença de verdade."), html.Ul(itens)]
 
     def metricas(self, m):
-        return self.c.metricas_desempenho(self.s.registro.metricas(m))
+        reg = self.s.registro
+        r = reg.metricas(m)
+        selo = html.Span("Calibragem personalizada", className="chip b-mod") if reg.personalizado else html.Span("Configuração padrão", className="chip b-info")
+        nota = html.P(selo, className="tiny cal-resumo")
+        return self.c.metricas_desempenho(r, nota)
 
     def abre_paciente(self, _):
         if not ctx.triggered or not ctx.triggered[0]["value"]:

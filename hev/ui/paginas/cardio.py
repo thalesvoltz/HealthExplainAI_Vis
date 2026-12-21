@@ -45,33 +45,42 @@ class PaginaCardio(Pagina):
                               dcc.Dropdown(id="xai", options=[{"label": "SHAP", "value": "shap"}, {"label": "LIME", "value": "lime"}],
                                            value="shap", clearable=False, searchable=False, style={"width": "180px"})], className="xai-control"),
                     html.Div([html.Span("Visualização", className="ctl-label"),
-                              dcc.Dropdown(id="shapv", options=[{"label": "Summary plot", "value": "summary"},
-                                                                {"label": "Force plot", "value": "force"},
-                                                                {"label": "Dependence plot", "value": "dep"}],
-                                           value="summary", clearable=False, searchable=False, style={"width": "210px"})], id="shapv-box", className="xai-control"),
+                              # só explicações locais: esta página é sobre o paciente atual
+                              dcc.Dropdown(id="shapv", options=[{"label": "Force plot", "value": "force"},
+                                                                {"label": "Bar plot", "value": "bar"},
+                                                                {"label": "Waterfall plot", "value": "waterfall"}],
+                                           value="force", clearable=False, searchable=False, style={"width": "210px"})], id="shapv-box", className="xai-control"),
+                    html.Div([html.Span("Visualização", className="ctl-label"),
+                              dcc.Dropdown(id="limev", options=[{"label": "Bar plot", "value": "bar"},
+                                                                {"label": "Explanation plot", "value": "html"}],
+                                           value="bar", clearable=False, searchable=False, style={"width": "210px"})],
+                             id="limev-box", className="xai-control", style={"display": "none"}),
                 ], className="xai-control-row")], className="xai-header"),
-            html.Div([html.Label("Variável do Dependence plot", className="sm", htmlFor="dep-f"),
-                      dcc.Dropdown(id="dep-f", options=[{"label": V.NOME[f], "value": f} for f in V.FEATS], value="oldpeak",
-                                   clearable=False, searchable=False, style={"width": "260px"})], id="dep-box", className="hrow", style={"display": "none"}),
             html.P(id="xai-cap", className="tiny"),
             dcc.Loading([self.c.ampliavel(html.Img(id="xai-img", className="xai-img", alt="Gráfico de explicação"), classe="xai-zoom"),
-                         dcc.Graph(id="xai-graph", config=self.s.figuras.CFG, className="xai-fig", style={"display": "none"})],
+                         # explanation plot do LIME: HTML da própria biblioteca (com o JavaScript dela), num quadro isolado
+                         html.Iframe(id="xai-html", className="xai-html", title="Explicação LIME", style={"display": "none"})],
                         type="dot", color="#2F6BEA"),
             html.Div(id="xai-foot", className="xai-foot"), id="xai-card")
 
     def _simulacao(self, p):
         c = self.c
+        usadas = set(self.s.registro.variaveis)  # só as variáveis que os modelos usam (página Calibragem do Modelo)
         numericas = [html.Div([
             html.Label([V.NOME[f], html.Output(id={"t": "wl", "f": f})], htmlFor=f"wn-{f}"),
             dcc.Slider(id={"t": "wn", "f": f}, min=V.RANGE[f][0], max=V.RANGE[f][1], step=V.RANGE[f][2], value=float(p[f]), marks=None, updatemode="mouseup"),
             html.Small(id={"t": "wp", "f": f}),
-        ], className="wi-r") for f in V.NUMF]
+        ], className="wi-r") for f in V.NUMF if f in usadas]
         categoricas = [html.Div([html.Label(V.NOME[f]),
                                  dcc.Dropdown(id={"t": "wc", "f": f}, options=[{"label": t, "value": k} for k, t in V.CAT[f].items()],
-                                              value=int(p[f]), clearable=False, searchable=False)], className="wi-r") for f in V.CATF]
+                                              value=int(p[f]), clearable=False, searchable=False)], className="wi-r") for f in V.CATF if f in usadas]
+        fora = [V.NOME[f] for f in V.FEATS if f not in usadas]
+        aviso = html.P([f"Os modelos foram calibrados sem {len(fora)} variáve{'l' if len(fora) == 1 else 'is'} ({', '.join(fora)}), que não aparece{'' if len(fora) == 1 else 'm'} aqui. ",
+                        dcc.Link("Calibragem do Modelo", href="/calibragem/cardio")], className="tiny") if fora else None
         return c.card(
             html.P("Altere uma ou mais características para observar como altera a previsão do modelo. "
                    "Esta é uma simulação de associação, não previsão do efeito de uma intervenção ou tratamento.", className="explanation"),
+            aviso,
             html.Div(id="wi-res", className="wi-res"),
             html.Div(numericas, className="wi wi-num"), html.Div(categoricas, className="wi wi-sel"),
             html.Div([html.Button("Salvar Cenário", id="save", className="btn", type="button"),

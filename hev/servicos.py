@@ -36,7 +36,7 @@ class Servicos:
             repo=repo,
             onnx=onnx,
             registro=registro,
-            shap=ServicoShap(registro, render, config.dir_cache, figuras),
+            shap=ServicoShap(registro, render, config.dir_cache),
             lime=ServicoLime(registro, render),
             assistente=AssistenteClaude(repo, registro, onnx),
             figuras=figuras,
@@ -60,18 +60,11 @@ class Servicos:
                 self.shap.valores_base(m)
                 self.shap.fator_principal(m)
                 self.shap.summary(m)
-                self.shap.importancia(m)
                 self.shap.local(mp, cenario)
+                self.shap.grafico_local(mp, cenario, "force")  # o gráfico que a página abre (desenho do SHAP: ~1,5 s)
                 self.lime.explicar(mp, cenario)
                 if self.registro.instancia(m).mostra_arvore:
                     self.shap.arvore(mp, cenario)
             except Exception as exc:  # não impede o app de funcionar
                 print(f"Aviso: falha ao pré-calcular o modelo {m}: {exc}")
         print(f"Modelos prontos em {time.perf_counter() - inicio:.1f}s.")
-        # Depois do essencial, desenha os dependence plots (13 variáveis × 3 modelos), um de cada vez.
-        for m in self.registro.NOMES:
-            for f in self.shap.VARIAVEIS:
-                try:
-                    self.shap.dependence(m, f)
-                except Exception as exc:
-                    print(f"Aviso: dependence plot {m}/{f}: {exc}")

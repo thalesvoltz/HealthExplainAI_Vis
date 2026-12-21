@@ -127,7 +127,7 @@ class FerramentasAgente:
         o = {"metricas": [{"modelo": r["model"], "metrica": r["metric"], "valor": _r1(r["value"], 3)} for r in self._repo.tabela("tb_metrics" if tb else "heart_metrics")],
              "fontes": ["M2", "D3", "D4", "D5"] if tb else ["M1", "D2"]}
         if tb:
-            o["nota"] = "O autor informa o desempenho do ensemble de 3 redes; aqui roda uma rede, em 30 imagens por fonte. Rahman é da mesma origem do treino; Montgomery é externa."
+            o["nota"] = "O autor informa o desempenho do ensemble de 3 redes. Aqui roda uma rede, em 30 imagens por fonte. Rahman é da mesma origem do treino e Montgomery é externa."
         else:
             o["matriz_confusao"] = [{"real": r["real"], "previsto": r["previsto"], "n": r["n"]} for r in self._repo.tabela("heart_confusion")]
             o["calibracao"] = [{"previsto_pct": _r1(c["p"] * 100), "observado_pct": _r1(c["o"] * 100), "n": c["n"]} for c in self._repo.calibracao()]

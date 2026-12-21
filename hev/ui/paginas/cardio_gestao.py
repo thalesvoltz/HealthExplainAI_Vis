@@ -18,7 +18,7 @@ class PaginaCardioGestao(Pagina):
                    html.Div(id="g-metricas", className="performance-metrics"), cls="performance-card foldable"),
             html.Div(id="bands", className="bands"),
             html.Div([html.P(["Cada linha abaixo mostra o risco previsto pelo modelo de classificação escolhido e a cor da faixa: verde, amarelo e vermelho. Clique numa linha para abrir a análise individual. Caso ache necessário, recalibre o range de agrupamento dos riscos no botão ao lado. ", c.info("faixas")]),
-                      dcc.Link("Calibrar Modelo", href="/calibragem/cardio", className="btn ghost btn-mini", title="Definir as faixas de risco")],
+                      dcc.Link("Calibrar Modelo", href="/calibragem/cardio", className="btn ghost btn-mini", title="Ajustar variáveis, validação e parâmetros dos modelos")],
                      className="hint hint-acao"),
             c.card(html.Div([dcc.Input(id="busca", type="text", placeholder="Buscar por ID…", debounce=False, style={"width": "180px"}),
                              html.Label("Sexo", className="sm"),
@@ -33,8 +33,8 @@ class PaginaCardioGestao(Pagina):
             html.Div([
                 c.card(html.Div([html.H3(["Distribuição do Risco Previsto ", c.info("dist")]), html.Span("Pacientes por faixa de 10 p.p.", className="tiny")], className="card-h"),
                        dcc.Graph(id="g-dist", config=F.CFG, className="pop-graf"), cls="pop-card"),
-                c.card(html.Div([html.H3(["Fatores que Mais Pesam na População ", c.info("fatores")]), html.Span(["Média do |SHAP| ", c.info("shap_media")], className="tiny")], className="card-h"),
-                       html.Div(html.Img(id="g-fat", className="pop-img", alt="Gráfico de barras do SHAP: peso médio de cada variável"), className="pop-zoom"),
+                c.card(html.Div([html.H3(["Fatores que Mais Pesam na População ", c.info("fatores")]), html.Span(["Summary plot do SHAP · cada ponto é um paciente ", c.info("shap_media")], className="tiny")], className="card-h"),
+                       html.Div(html.Img(id="g-fat", className="pop-img", alt="Summary plot do SHAP: efeito de cada variável em cada paciente da base"), className="pop-zoom"),
                        cls="pop-card"),
             ], className="g2"),
         ]

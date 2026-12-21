@@ -1,7 +1,6 @@
 """Gráficos Plotly, todos no tema claro."""
 import plotly.graph_objects as go
 
-from hev.dominio import variaveis as V
 from hev.dominio.formatacao import FaixaRisco
 from hev.dominio.formatacao import Formatador as fmt
 
@@ -98,60 +97,4 @@ class FabricaFiguras:
         self._base(fig, 340, margin=dict(l=10, r=10, t=20, b=10))
         fig.update_yaxes(showgrid=False, visible=False)
         fig.update_xaxes(tickangle=0, tickfont=dict(size=12), title_text="Risco previsto (%)")  # rótulos sempre na horizontal
-        return fig
-
-    def force(self, base, itens, limiar=0.04):
-        """Force plot do SHAP: do valor base até a previsão f(x).
-
-        itens: (nome, valor formatado, contribuição em probabilidade 0–1). Vermelho empurra para cima, azul para baixo;
-        as maiores contribuições ficam junto de f(x), como no gráfico original da biblioteca SHAP.
-        """
-        fx = base + sum(c for _, _, c in itens)
-        pos = sorted([i for i in itens if i[2] > 0], key=lambda i: -i[2])
-        neg = sorted([i for i in itens if i[2] < 0], key=lambda i: i[2])
-        segmentos, inicio = [], fx
-        for nome, valor, c in pos:  # para a esquerda de f(x)
-            segmentos.append((inicio - c, c, nome, valor, VERM))
-            inicio -= c
-        inicio = fx
-        for nome, valor, c in neg:  # para a direita de f(x)
-            segmentos.append((inicio, -c, nome, valor, AZUL))
-            inicio -= c
-        total = sum(abs(c) for _, _, c in itens) or 1
-        bordas = [100 * e for e, *_ in segmentos] + [100 * (e + l) for e, l, *_ in segmentos] + [100 * base, 100 * fx]
-        folga = (max(bordas) - min(bordas)) * 0.04 + 1
-        faixa_x = (max(bordas) - min(bordas)) + 2 * folga
-        x_min, x_max = min(bordas) - folga, max(bordas) + folga
-        # largura aproximada de um caractere, em unidades do eixo: ~115 caracteres na largura,
-        # estimativa folgada para a tela de notebook (em telas maiores sobra espaço, sem sobreposição)
-        por_letra = faixa_x / 115
-        ocupado = ([], [])         # intervalos já usados por rótulos em cada uma das 2 linhas
-        fig = go.Figure()
-        for esq, largura, nome, valor, cor in segmentos:
-            sinal = "+" if cor == VERM else "−"
-            fig.add_trace(go.Bar(y=[0], x=[100 * largura], base=[100 * esq], orientation="h", width=0.5,
-                                 marker=dict(color=cor, line=dict(color="white", width=1.5)),
-                                 hovertemplate=f"<b>{nome}</b> = {valor}<br>{sinal}{fmt.nf(100 * largura, 1)} p.p.<extra></extra>"))
-        # Rótulos: maiores contribuições primeiro; os que não cabem em nenhuma linha ficam só no hover
-        for esq, largura, nome, valor, cor in sorted(segmentos, key=lambda s: -s[1]):
-            if largura / total < limiar:
-                continue
-            centro, meia = 100 * (esq + largura / 2), por_letra * max(len(nome), len(valor)) / 2 + por_letra
-            centro = min(max(centro, x_min + meia), x_max - meia)  # rótulo inteiro dentro do gráfico, sem cortar na borda
-            for linha, usados in enumerate(ocupado):
-                if all(centro + meia < a or centro - meia > b for a, b in usados):
-                    usados.append((centro - meia, centro + meia))
-                    fig.add_annotation(x=centro, y=-0.38 - 0.5 * linha, text=f"{nome}<br><b>{valor}</b>", showarrow=False, yanchor="top",
-                                       font=dict(size=13, color=cor))
-                    break
-        fig.add_vline(x=100 * base, line=dict(color=INK3, dash="dot"))
-        fig.add_annotation(x=100 * base, y=0.42, text=f"valor base {fmt.pct(100 * base, 1)}", showarrow=False, yanchor="bottom",
-                           font=dict(color=INK2, size=13), bgcolor="white")
-        fig.add_vline(x=100 * fx, line=dict(color=INK, width=2))
-        fig.add_annotation(x=100 * fx, y=0.62, text=f"<b>f(x) = {fmt.pct(100 * fx, 1)}</b>", showarrow=False, yanchor="bottom",
-                           font=dict(color=INK, size=15), bgcolor="white")
-        self._base(fig, 290, barmode="overlay", margin=dict(l=10, r=10, t=10, b=10))
-        fig.update_yaxes(visible=False, range=[-1.45, 0.95])
-        fig.update_xaxes(range=[x_min, x_max], ticksuffix="%", showgrid=False,
-                         title_text="← reduz o risco (azul)        probabilidade de doença        aumenta o risco (vermelho) →")
         return fig

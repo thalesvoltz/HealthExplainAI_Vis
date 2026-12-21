@@ -41,6 +41,8 @@ class Configuracao:
         return cls(
             host=os.environ.get("HOST", "127.0.0.1"),
             porta=int(os.environ.get("PORT", 8050)),
-            debug=os.environ.get("DEBUG") == "1",
+            # Ligado por padrão no `python main.py`: o servidor reinicia ao salvar um .py e a página se atualiza sozinha.
+            # Não afeta a produção (o gunicorn usa `main:server` e não chama `iniciar()`). DEBUG=0 desliga.
+            debug=os.environ.get("DEBUG", "1") == "1",
             aquecer=os.environ.get("AQUECER", "1") != "0",
         )

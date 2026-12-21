@@ -110,7 +110,6 @@ input[type=range]{accent-color:var(--accent);width:100%}
 /* gráficos */
 .fig{position:relative;width:100%}
 .fig.sq svg{max-width:340px;margin-inline:auto}
-.xai-fig svg{max-width:880px;margin-inline:auto}
 .fig svg{display:block;width:100%;height:auto;overflow:visible}
 .fig text{font-family:var(--font);fill:var(--ink-2);font-size:11px}
 .fig .lab{fill:var(--ink);font-weight:600;font-size:12px}
@@ -241,7 +240,6 @@ a{text-decoration:none}a:hover{text-decoration:underline}
 tr.clk{cursor:pointer}tr.clk:hover{background:var(--surface-2)}
 table{margin:0}
 /* gráficos */
-.xai-fig{max-width:900px;margin-inline:auto;width:100%}
 .sq{max-width:400px;margin-inline:auto;width:100%}
 .js-plotly-plot .plotly .modebar{display:none!important}
 /* imagem */
@@ -1206,6 +1204,12 @@ body{
 /* ---------- Árvore de decisão ---------- */
 /* Árvore compacta, do porte dos outros gráficos; os detalhes se veem pela lupa */
 #xai-card .xai-img.tree{height:auto;max-height:none;width:100%;max-width:880px;object-fit:contain}
+/* Gráficos nativos do SHAP (force, bar, waterfall): ocupam a largura do cartão, com a altura que a proporção da imagem pede;
+   com a altura fixa dos outros gráficos, o texto ficava miúdo na tela de notebook */
+#xai-card .xai-img.shap-local{height:auto;max-height:none;width:100%;max-width:700px;object-fit:contain}
+#xai-card .xai-img.shap-local.force{max-width:1200px}
+/* Explanation plot do LIME: página HTML da biblioteca num quadro sem borda (com 10 regras, o desenho mais alto, o das regras, tem ~315 px) */
+#xai-card .xai-html{display:block;width:100%;max-width:1000px;height:340px;margin:6px auto 0;border:0;background:#fff}
 .tree-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:6px 0 10px}
 .tree-res{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .tree-res.final{border-color:var(--accent);background:var(--accent-soft)}
@@ -1220,13 +1224,13 @@ body{
    Uma família (Plus Jakarta Sans) e seis tamanhos:
      13 px  nota      legendas, rodapés, etiquetas de faixa
      14 px  rótulo    nomes de campos e de colunas, subtítulos de bloco (semibold)
-     15 px  texto     parágrafos, valores, tabelas, menus de seleção
+     13,5 px texto    parágrafos, valores, tabelas, menus de seleção
      18 px  título    título de cada cartão
      20 px  página    título da página na barra superior
      24 px  seção     títulos de seção (h2)
    Caixa: só a primeira letra maiúscula; nada todo em maiúsculas. Texto alinhado à esquerda.
    ===================================================================== */
-:root{--fs-nota:.8125rem;--fs-rotulo:.875rem;--fs-texto:.9375rem;--fs-titulo:1.125rem;--fs-pagina:1.25rem;--fs-secao:1.5rem}
+:root{--fs-nota:.8125rem;--fs-rotulo:.875rem;--fs-texto:.84375rem;--fs-titulo:1.125rem;--fs-pagina:1.25rem;--fs-secao:1.5rem}
 body{font-family:var(--font)!important;font-size:var(--fs-texto)!important;line-height:1.55}
 *{text-transform:none}
 code,kbd,pre,samp{font-family:ui-monospace,"Cascadia Code",Consolas,monospace!important;font-size:.875em}
@@ -1376,3 +1380,40 @@ p,li,td,dd,dt,.explanation,.xai-interpretation,.performance-explanation,.patient
 .perf-sep{border:0;border-top:1px solid var(--line);margin:14px 0;opacity:1}
 .perf-def b{color:var(--ink)}
 .wi-res:empty{display:none}
+
+/* ---------------------------------------------------------------- Calibragem do Modelo */
+/* transfer list: duas listas com setas no meio */
+.tl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;max-width:860px}
+.tl-caixa{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:10px;display:flex;flex-direction:column;gap:8px}
+.tl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.84rem}
+.tl-lista{display:flex;flex-direction:column;gap:2px;min-height:120px}
+.tl-lista .tl-item{display:flex;align-items:center;gap:8px;margin:0;padding:5px 8px;border-radius:8px;background:var(--surface);border:1px solid transparent;cursor:pointer;font-size:var(--fs-texto,.84375rem)}
+.tl-lista .tl-item:hover{border-color:var(--line)}
+.tl-lista .tl-item:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.tl-lista input{accent-color:var(--accent);margin:0 8px 0 0!important;flex:none}
+.tl-cod{margin-left:6px;color:var(--ink-3);font-family:ui-monospace,Consolas,monospace;font-size:.72rem}
+.tl-meio{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.tl-btn{min-width:44px;min-height:36px;padding:4px 10px;font-size:1.1rem;line-height:1}
+.cal-msg:empty{display:none}
+/* um cartão por modelo, lado a lado */
+.cal-modelos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.cal-p{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.cal-p-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cal-p-nome{font-weight:700;font-size:.88rem}
+.cal-p-ajuda{font-size:.8rem;line-height:1.5;color:var(--ink-2)}
+.cal-p .rc-slider{margin:4px 6px 26px}
+.cal-acoes{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 14px;align-self:flex-start}
+.cal-pend .chip{white-space:normal}
+.cal-status:empty{display:none}
+.cal-status .chip{white-space:normal;font-weight:600;padding:6px 12px;border-radius:12px}
+.cal-tab{width:100%;border-collapse:collapse}
+.cal-tab th,.cal-tab td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.cal-tab td.n{white-space:nowrap}
+.cal-delta{font-weight:700;font-size:.74rem}
+.cal-delta.sobe{color:var(--ok)}.cal-delta.desce{color:var(--crit)}
+.cal-resumo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 6px}
+@media (max-width:1100px){.cal-modelos{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.tl{grid-template-columns:minmax(0,1fr)}.tl-meio{flex-direction:row;justify-content:center}}
+.just,.card p.just{text-align:justify!important}
+.cal-th{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cal-tab td.n,.cal-tab th:not(:first-child){text-align:center}.cal-tab th:not(:first-child) .cal-th{justify-content:center}
