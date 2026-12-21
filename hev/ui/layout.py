@@ -19,7 +19,7 @@ class LayoutPrincipal:
         return [
             dcc.Location(id="url"),
             dcc.Store(id="st-pid", data="P001", storage_type="session"),
-            dcc.Store(id="st-iid", data="RT0015", storage_type="session"),
+            dcc.Store(id="st-iid", data="MA001", storage_type="session"),
             dcc.Store(id="st-mod", data=self._modelo_padrao, storage_type="session"),
             dcc.Store(id="st-wi", data=None),
             dcc.Store(id="st-cen", data=None),
@@ -28,6 +28,7 @@ class LayoutPrincipal:
             dcc.Store(id="st-band", data=None),
             dcc.Store(id="st-tband", data=None),
             dcc.Store(id="st-more", data=25),
+            dcc.Store(id="st-more-rx", data=25),
             dcc.Download(id="dl"),
         ]
 
@@ -50,7 +51,6 @@ class LayoutPrincipal:
                 html.P("Evidência Médica", className="side-h"),
                 html.Button([svg(ICON["ext"]), html.Span("OpenEvidence")], id="ext-oe", className="nav-link", type="button"),
                 html.Button([svg(ICON["ext"]), html.Span("UpToDate")], id="ext-utd", className="nav-link", type="button"),
-                html.P("Abrem o site numa janela ao lado (sem API).", className="side-note"),
             ], className="side-sec"),
             html.Div([
                 html.B([svg(ICON["chat"]), " Dashboard Conversacional"]),
@@ -72,9 +72,8 @@ class LayoutPrincipal:
     @staticmethod
     def _chat():
         return dbc.Modal([
-            dbc.ModalHeader(dbc.ModalTitle([html.Span("Assistente IA · Claude"), html.Small(id="chat-ctx", className="tiny d-block")])),
+            dbc.ModalHeader(dbc.ModalTitle([html.Span("Assistente IA"), html.Small(id="chat-ctx", className="tiny d-block")])),
             dbc.ModalBody(html.Div([
-                html.P("Assistente com RAG (geração aumentada por recuperação): a cada pergunta, o Claude consulta o modelo e os dados desta ferramenta (pacientes, radiografias, SHAP, LIME, Grad-CAM e métricas) e responde só com o que encontrou. Não usa conhecimento médico externo.", className="note"),
                 html.Div(id="chat-off", className="warn-t"),
                 dcc.Loading(html.Div(id="chat-log", className="log"), type="dot", color="#2F6BEA"),
                 html.Div(id="chips", className="chips"),

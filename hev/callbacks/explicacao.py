@@ -32,7 +32,7 @@ class CallbacksExplicacao(GrupoCallbacks):
                           Output("xai-info", "children"), Output("shapv-box", "style"), Output("limev-box", "style"),
                           Input("st-cen", "data"), Input("xai", "value"), Input("shapv", "value"), Input("limev", "value"),
                           Input("modelo", "data"), State("pid", "value"))(self.explica)
-        self.app.callback(Output("perf", "children"), Input("modelo", "data"), Input("perf-view", "value"))(self.desempenho)
+        self.app.callback(Output("perf", "children"), Input("modelo-g", "value"), Input("perf-view", "value"))(self.desempenho)
 
     # ---------------------------------------------------------------- explicação
     def opcoes_metodo(self, m, atual):
@@ -151,6 +151,6 @@ class CallbacksExplicacao(GrupoCallbacks):
             view = painel("Curva ROC", "roc", dcc.Graph(figure=F.roc([(reg.nome(m), r["roc"], r["auc"])]), config=F.CFG, className="performance-plot"),
                           ["A curva mostra se o modelo atribui riscos maiores aos pacientes que realmente têm doença. ",
                            f"A AUC deste modelo é {fmt.pct(100 * r['auc'], 1)}. ",
-                           "Quanto mais próxima do canto superior esquerdo, melhor a separação. A AUC não representa a probabilidade clínica individual e depende da base utilizada."])
+                           "Quanto mais próxima do canto superior esquerdo, melhor a separação."])
 
         return view

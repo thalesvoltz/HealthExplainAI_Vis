@@ -30,11 +30,16 @@ class PaginaCardioGestao(Pagina):
             html.Div([html.H2("Visão da População"), html.Span(id="pop-cap", className="muted sm")], className="sec-h"),
             c.card(html.H3(["Desfecho por Faixa de Risco ", c.info("desfecho")]), dcc.Graph(id="g-desf", config=F.CFG),
                    html.Div(id="g-desf-txt", className="explanation desf-txt")),
-            html.Div([
-                c.card(html.Div([html.H3(["Distribuição do Risco Previsto ", c.info("dist")]), html.Span("Pacientes por faixa de 10 p.p.", className="tiny")], className="card-h"),
-                       dcc.Graph(id="g-dist", config=F.CFG, className="pop-graf"), cls="pop-card"),
-                c.card(html.Div([html.H3(["Fatores que Mais Pesam na População ", c.info("fatores")]), html.Span(["Summary plot do SHAP · cada ponto é um paciente ", c.info("shap_media")], className="tiny")], className="card-h"),
-                       html.Div(html.Img(id="g-fat", className="pop-img", alt="Summary plot do SHAP: efeito de cada variável em cada paciente da base"), className="pop-zoom"),
-                       cls="pop-card"),
-            ], className="g2"),
+            c.card(html.Div([html.H3(["Fatores que Mais Pesam na População ", c.info("fatores")]), html.Span("Summary plot do SHAP · cada ponto é um paciente", className="tiny")], className="card-h"),
+                   c.ampliavel(html.Img(id="g-fat", className="pop-img", alt="Summary plot do SHAP: efeito de cada variável em cada paciente da base"), classe="pop-zoom"),
+                   html.Div(id="g-fat-txt"), cls="pop-card"),
+            # Desempenho do modelo como um todo (todos os pacientes): fica na gestão, não na tela do paciente.
+            html.Div(html.H2("Gráficos de Desempenho"), className="sec-h"),
+            c.card(
+                html.Div([html.Div([html.Span("Defina o seu gráfico:", className="ctl-label"),
+                                    dcc.Dropdown(id="perf-view", options=[{"label": "Curva ROC", "value": "roc"}, {"label": "Calibração", "value": "calib"},
+                                                                          {"label": "Matriz de confusão", "value": "matriz"}],
+                                                 value="roc", clearable=False, searchable=False, style={"width": "230px"})], className="xai-control")],
+                         className="performance-header perf-esquerda"),
+                html.Div(id="perf", className="performance-view"), cls="performance-card"),
         ]

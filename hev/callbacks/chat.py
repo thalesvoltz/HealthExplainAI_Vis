@@ -1,10 +1,9 @@
 """Assistente conversacional: contexto da tela, sugestões e histórico do chat."""
 from dash import ALL, Input, Output, State, ctx, dcc, html, no_update
 
+from hev.assistente.agente import IndisponivelAgora, LimiteGratuito
 from hev.callbacks.base import GrupoCallbacks
 from hev.ui.textos import CHIPS, ROTAS
-
-SEM_CHAVE = "O Claude não está configurado neste servidor. Defina ANTHROPIC_API_KEY e reinicie o app."
 
 
 class CallbacksChat(GrupoCallbacks):
@@ -37,10 +36,10 @@ class CallbacksChat(GrupoCallbacks):
     def abre(self, _, path, perfil, pid, iid, wi):
         c = self._contexto(path, perfil, pid, iid, wi)
         chips = [html.Button(t, id={"t": "chip", "q": t}, n_clicks=0, type="button") for t in CHIPS[self._chave(c)](c)]
-        rotulo = {"tb": f"Radiografia {iid}", "meta_cardio": "Metadados de Dados clínicos", "meta_imagem": "Metadados de Exames de imagem",
+        rotulo = {"tb": f"Imagem {iid}", "meta_cardio": "Metadados de Dados clínicos", "meta_imagem": "Metadados de Exames de imagem",
                   "calib_cardio": "Calibragem do Modelo"}.get(
             c["view"], "Todos os pacientes" if perfil == "gestao" else f"Paciente {pid}{' · cenário simulado' if wi else ''}")
-        aviso = None if self.s.assistente.disponivel() else "Para o Claude responder, defina a variável de ambiente ANTHROPIC_API_KEY no servidor (veja o README)."
+        aviso = None if self.s.assistente.disponivel() else self.s.assistente.aviso_configuracao()
         return True, chips, rotulo, aviso
 
     def conversa(self, _enviar, _chips, _novo, pergunta, historico, path, perfil, pid, iid, wi, modelo):
@@ -56,10 +55,14 @@ class CallbacksChat(GrupoCallbacks):
             return no_update, no_update
         historico = list(historico or [])
         if not self.s.assistente.disponivel():
-            resposta = SEM_CHAVE
+            resposta = self.s.assistente.aviso_configuracao()
         else:
             try:
                 resposta = self.s.assistente.perguntar(historico, pergunta, self._contexto(path, perfil, pid, iid, wi, modelo))
+            except LimiteGratuito:
+                resposta = "O limite gratuito de perguntas por minuto foi atingido. Aguarde um minuto e pergunte de novo."
+            except IndisponivelAgora:
+                resposta = "O serviço do assistente está sobrecarregado neste momento. Tente de novo em alguns instantes."
             except Exception as e:
                 resposta = f"Não consegui responder agora ({type(e).__name__})."
             resposta = resposta.replace(" — ", ", ").replace("—", ",")
@@ -67,6 +70,6 @@ class CallbacksChat(GrupoCallbacks):
 
     def mostra(self, historico):
         if not historico:
-            return html.P("Pergunte sobre o paciente ou a radiografia na tela, sobre a população ou sobre o desempenho dos modelos.", className="empty")
+            return html.P("Pergunte sobre o paciente ou a imagem na tela, sobre a população ou sobre o desempenho dos modelos.", className="empty")
         return [html.Div(html.Div(dcc.Markdown(m["content"]) if m["role"] == "assistant" else m["content"], className="bub"),
                          className="msg " + ("a" if m["role"] == "assistant" else "u")) for m in historico]

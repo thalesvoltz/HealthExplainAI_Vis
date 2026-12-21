@@ -1,59 +1,63 @@
-"""Exames de imagem: uma radiografia com Grad-CAM (assistencial) e todas as radiografias (gestão)."""
+"""Exames de imagem (câncer de mama em ultrassonografia): uma imagem com Grad-CAM, SHAP ou LIME (assistencial) e todas as imagens de teste (gestão)."""
 from dash import dcc, html
 
-from hev.dominio.formatacao import Formatador as fmt
 from hev.ui.paginas.base import Pagina
+
+METODOS_RX = [("gradcam", "Grad-CAM"), ("shap", "SHAP"), ("lime", "LIME")]
 
 
 class PaginaImagem(Pagina):
-
-    def _confusao(self, fonte):
-        imagens = self.s.repo.imagens()
-        rotulos = ["Sem achados", "Tuberculose"]
-        return [{"real": real, "previsto": prev,
-                 "n": sum(1 for x in imagens if x["fonte"].startswith(fonte) and int(x["target"]) == i and (x["p_tb"] >= 0.5) == bool(j))}
-                for i, real in enumerate(rotulos) for j, prev in enumerate(rotulos)]
+    """Visão assistencial: uma ultrassonografia e a explicação local escolhida. O desempenho do modelo fica na gestão."""
 
     def render(self, iid=None):
-        c, repo, F = self.c, self.s.repo, self.s.figuras
+        c, repo = self.c, self.s.repo
         r = repo.imagem(iid)
-        roc = repo.tabela("tb_roc")
-        fontes = list(dict.fromkeys(x["model"] for x in roc))
-        curvas = [(f.split(" (")[0], [x for x in roc if x["model"] == f], repo.metrica("tb_metrics", f, "AUC-ROC")) for f in fontes]
-        rotulos = ("Sem achados", "Tuberculose")
         return [
-            c.card(html.Div([html.Span("Radiografia", className="eyebrow"),
-                             dcc.Dropdown(id="iid", options=[{"label": f"{x['iid']} · {repo.fonte_curta(x)} · {x['label'].lower()}", "value": x["iid"]} for x in repo.imagens()],
-                                          value=r["iid"], clearable=False, style={"minWidth": "320px"}),
+            c.card(html.Div([html.Span("Imagem", className="eyebrow"),
+                             dcc.Dropdown(id="iid", options=[{"label": f"{x['iid']} · {x['label'].lower()}", "value": x["iid"]} for x in repo.imagens()],
+                                          value=r["iid"], clearable=False, style={"minWidth": "260px"}),
                              html.Span(id="tb-desc", className="muted sm")], className="hrow")),
             c.card(html.Div(id="tb-dx", className="dx")),
             html.Div([
-                c.card(html.Div([html.Div([html.P("Explicação Visual · Radiografia de Tórax", className="eyebrow"), html.H3(["Onde o Modelo Olhou ", c.info("gradcam")])]),
-                                 c.seg("imode", [("over", "Sobreposição"), ("side", "Lado a lado"), ("orig", "Original")], "over")], className="card-h"),
-                       html.P(id="tb-hint", className="hint"), html.Div(id="tb-vis"),
-                       html.Div([html.Span("baixa relevância"), html.I(), html.Span("alta relevância")], className="scale")),
+                c.card(html.Div([html.Div([html.P("Explicação Visual · Ultrassonografia de Mama", className="eyebrow"), html.H3(["Onde o Modelo Olhou ", html.Span(id="tb-info")])]),
+                                 html.Div([html.Div([html.Span("Método", className="ctl-label"),
+                                                     dcc.Dropdown(id="rx-metodo", options=[{"label": n, "value": k} for k, n in METODOS_RX], value="gradcam",
+                                                                  clearable=False, searchable=False, style={"width": "160px"})], className="xai-control")],
+                                          className="xai-control-row rx-controles")], className="card-h"),
+                       html.Div(id="tb-vis"),
+                       html.Div(id="tb-scale"),
+                       html.P(id="tb-hint", className="explanation xai-interpretation")),
                 c.card(html.Div(id="tb-side")),
-            ], className="g2"),
-            html.Div([html.H2("Desempenho do Modelo por Fonte"),
-                      html.Span(f"AUC {fmt.nf(repo.metrica('tb_metrics', 'Reportado no card (ensemble)', 'AUC-ROC'), 3)} informada pelo autor (ensemble de 3 redes) · aqui uma rede, 30 imagens por fonte",
-                                className="muted sm")], className="sec-h"),
-            html.Div([
-                c.card(html.H3(["Curva ROC ", c.info("roc")]), dcc.Graph(figure=F.roc(curvas), config=F.CFG, className="sq")),
-                c.card(html.H3(["Matriz de Confusão · Rahman ", c.info("matriz")]), c.matriz_confusao(self._confusao("Rahman"), rotulos)),
-                c.card(html.H3("Matriz de Confusão · Montgomery"), c.matriz_confusao(self._confusao("Montgomery"), rotulos)),
-                c.card(html.H3(["Métricas: Card do Autor × Fontes ", c.info("metricas")]), c.tabela_metricas(repo.tabela("tb_metrics"))),
             ], className="g2"),
         ]
 
 
 class PaginaImagemGestao(Pagina):
+    """Visão de gestão: as imagens de teste, as métricas do modelo e os gráficos de desempenho."""
 
     def render(self):
-        c, F = self.c, self.s.figuras
+        c, F, repo = self.c, self.s.figuras, self.s.repo
+        info = repo.info_rx()
+        n = info["n"]
         return [
-            html.Div([html.Div([html.P("Exames de Imagem · Tuberculose", className="eyebrow"), html.H2("Todas as Radiografias", className="big-h")]),
-                      html.Span("60 radiografias · 2 fontes · modelo pronto JRLR22/rt26", className="muted sm")], className="sec-h"),
+            html.Div([html.Div([html.P("Exames de Imagem · Câncer de Mama", className="eyebrow"), html.H2("Ultrassonografias de Teste", className="big-h")]),
+                      html.Span(f"{n['teste']} imagens · DenseNet121 pronta (Doerrich)", className="muted sm")], className="sec-h"),
+            c.card(c.metricas_desempenho(repo.metricas_rx(), html.P(
+                f"Modelo pronto, treinado pelo autor com {n['treino']} imagens do BreastMNIST. As métricas são medidas aqui nas {n['teste']} imagens de teste "
+                f"({info['malignas_teste']} malignas), que o modelo não viu no treino.", className="explanation"), imagem=True),
+                   cls="performance-card"),
             html.Div(id="tbands", className="bands"),
-            c.card(html.Div(id="tab-rx", className="tbl-w")),
-            c.card(html.H3(["Probabilidade por Fonte e Rótulo ", c.info("strip")]), dcc.Graph(id="strip", figure=F.faixa_rx(), config=F.CFG)),
+            html.Div(html.P(["Cada linha abaixo mostra a probabilidade de lesão maligna prevista pelo modelo e a cor da faixa: verde, amarelo e vermelho. "
+                             "Clique numa linha para abrir a imagem com as explicações. ", c.info("faixas")]), className="hint"),
+            c.card(html.Div([html.Span(className="sp"), html.Span(id="n-rx", className="tiny")], className="hrow"),
+                   html.Div(id="tab-rx", className="tbl-w"),
+                   html.Div(html.Button(id="more-rx", className="btn", type="button"), id="more-rx-box", className="hrow", style={"justifyContent": "center"})),
+            c.card(html.H3(["Probabilidade por Rótulo ", c.info("strip")]), dcc.Graph(id="strip", figure=F.faixa_rx(), config=F.CFG)),
+            html.Div(html.H2("Gráficos de Desempenho"), className="sec-h"),
+            c.card(
+                html.Div([html.Div([html.Span("Defina o seu gráfico:", className="ctl-label"),
+                                    dcc.Dropdown(id="rx-perf-view", options=[{"label": "Curva ROC", "value": "roc"}, {"label": "Matriz de confusão", "value": "matriz"}],
+                                                 value="roc", clearable=False, searchable=False, style={"width": "230px"})], className="xai-control")],
+                         className="performance-header perf-esquerda"),
+                html.Div(id="rx-perf", className="performance-view"), cls="performance-card"),
         ]

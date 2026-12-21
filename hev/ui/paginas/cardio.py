@@ -28,8 +28,6 @@ class PaginaCardio(Pagina):
             self._titulo(["Simulação de Cenários (what-if) ", c.info("whatif")],
                          html.Button("Restaurar", id="wi-reset", className="btn ghost", type="button")),
             self._simulacao(p),
-            self._titulo("Gráficos de Desempenho"),
-            self._desempenho(),
         ]
 
     @staticmethod
@@ -87,15 +85,3 @@ class PaginaCardio(Pagina):
                       html.Button("Exportar CSV", id="export", className="btn ghost", type="button")], className="hrow"),
             html.Div(id="hist-box"), id="whatif")
 
-    def _desempenho(self):
-        return self.c.card(
-            html.Div([
-                html.Div([
-                    html.Span("Defina o seu gráfico:", className="ctl-label"),
-                    dcc.Dropdown(id="perf-view", options=[{"label": "Curva ROC", "value": "roc"}, {"label": "Calibração", "value": "calib"},
-                                                          {"label": "Matriz de confusão", "value": "matriz"}],
-                                 value="roc", clearable=False, searchable=False, style={"width": "230px"}),
-                ], className="xai-control"),
-            ], className="performance-header perf-esquerda"),
-            html.Div(id="perf", className="performance-view"),  # a tabela de métricas fica só na visão de gestão
-            cls="performance-card")

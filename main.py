@@ -2,7 +2,7 @@
 
 Local:     python main.py            e abra http://127.0.0.1:8050
 Produção:  gunicorn main:server
-Variáveis: HOST, PORT, DEBUG=0 (desliga o recarregamento automático), AQUECER=0 (não pré-calcula os modelos), ANTHROPIC_API_KEY.
+Variáveis: HOST, PORT, DEBUG=0 (desliga o recarregamento automático), AQUECER=0 (não pré-calcula os modelos), GEMINI_API_KEY (assistente IA, gratuito; também lida do arquivo .env).
 """
 from hev.aplicacao import HealthExplainApp
 

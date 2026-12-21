@@ -72,24 +72,33 @@ class Componentes:
         """Lista de definição (termo: valor)."""
         return html.Dl(sum([[html.Dt(k), html.Dd(v)] for k, v in pares], []), className="meta")
 
-    def metricas_desempenho(self, r, nota=None):
+    def metricas_desempenho(self, r, nota=None, imagem=False):
         """Lista Métrica | Valor | Interpretação do modelo escolhido (r = RegistroModelos.metricas). A interpretação usa os valores dele.
-        `nota`: linha com a configuração de treino (calibragem) mostrada abaixo do título."""
+        `nota`: linha com a configuração de treino (calibragem) mostrada abaixo do título.
+        `imagem`: textos para ultrassonografias de mama e sem o botão de calibragem."""
         n = lambda k: round(100 * r[k])
-        itens = [
-            ("Acurácia", "acc", f"Acerta cerca de {n('acc')} de cada 100 classificações."),
-            ("Precisão", "prec", f"De cada 100 pacientes que o modelo aponta como doentes, cerca de {n('prec')} têm a doença de fato."),
-            ("Recall", "sens", f"Encontra cerca de {n('sens')} de cada 100 pacientes com doença e deixa passar {100 - n('sens')}."),
-            ("F1 Score", "f1", "Equilíbrio entre Precisão e Recall: só é alto quando os dois são altos."),
-            ("AUC-ROC", "auc", "Capacidade de separar pacientes com e sem doença: 50% equivale ao acaso e 100% à separação perfeita."),
-        ]
+        if imagem:
+            itens = [
+                ("Acurácia", "acc", f"Acerta cerca de {n('acc')} de cada 100 imagens."),
+                ("Precisão", "prec", f"De cada 100 imagens que o modelo aponta como malignas, cerca de {n('prec')} são malignas de fato."),
+                ("Recall", "sens", f"Encontra cerca de {n('sens')} de cada 100 lesões malignas e deixa passar {100 - n('sens')}."),
+                ("F1 Score", "f1", "Equilíbrio entre Precisão e Recall: só é alto quando os dois são altos."),
+                ("AUC-ROC", "auc", "Capacidade de separar imagens malignas das benignas ou normais: 50% equivale ao acaso e 100% à separação perfeita."),
+            ]
+        else:
+            itens = [
+                ("Acurácia", "acc", f"Acerta cerca de {n('acc')} de cada 100 classificações."),
+                ("Precisão", "prec", f"De cada 100 pacientes que o modelo aponta como doentes, cerca de {n('prec')} têm a doença de fato."),
+                ("Recall", "sens", f"Encontra cerca de {n('sens')} de cada 100 pacientes com doença e deixa passar {100 - n('sens')}."),
+                ("F1 Score", "f1", "Equilíbrio entre Precisão e Recall: só é alto quando os dois são altos."),
+                ("AUC-ROC", "auc", "Capacidade de separar pacientes com e sem doença: 50% equivale ao acaso e 100% à separação perfeita."),
+            ]
         cabecalho = html.Div([html.Div("Métrica", className="performance-metric-name"), html.Div("Valor", className="performance-metric-value"),
                               html.Div("Interpretação", className="performance-metric-description")], className="performance-metric-row performance-metric-heading")
         linhas = [html.Div([html.Div(rot, className="performance-metric-name"), html.Div(fmt.pct(100 * r[k], 1), className="performance-metric-value"),
                             html.Div(desc, className="performance-metric-description")], className="performance-metric-row") for rot, k, desc in itens]
-        titulo = html.Div([html.H3(["Métricas de Performance do Algoritmo: ", self.info("metricas")]),
-                           dcc.Link("Calibrar Modelo", href="/calibragem/cardio", className="btn ghost btn-mini", title="Abrir a calibragem do modelo")],
-                          className="metric-title")
+        botao = None if imagem else dcc.Link("Calibrar Modelo", href="/calibragem/cardio", className="btn ghost btn-mini", title="Abrir a calibragem do modelo")
+        titulo = html.Div([html.H3(["Métricas de Performance do Algoritmo: ", self.info("metricas_rx" if imagem else "metricas")]), botao], className="metric-title")
         return html.Div([titulo, nota, html.Div([cabecalho, *linhas], className="performance-metric-list")])
 
     @staticmethod
@@ -102,17 +111,20 @@ class Componentes:
             html.Div([html.Span(), html.Span(["Previsto", html.Br(), pos.lower()], className="tiny"), html.Span(["Previsto", html.Br(), neg.lower()], className="tiny"),
                       html.Span(pos, className="tiny"), celula(vp, "VP", 1), celula(fn, "FN", 0),
                       html.Span(neg, className="tiny"), celula(fp, "FP", 0), celula(vn, "VN", 1)], className="cm"),
-            html.P(f"Sensibilidade {fmt.pct(100 * vp / (vp + fn or 1))} · especificidade {fmt.pct(100 * vn / (vn + fp or 1))} · n = {vp + fn + fp + vn}", className="sm muted"),
+            html.P(f"Recall {fmt.pct(100 * vp / (vp + fn or 1))} · Precisão {fmt.pct(100 * vp / (vp + fp or 1))} · n = {vp + fn + fp + vn}", className="sm muted"),
         ])
 
-    @staticmethod
-    def tabela_metricas(linhas):
-        modelos = list(dict.fromkeys(r["model"] for r in linhas))
-        metricas = list(dict.fromkeys(r["metric"] for r in linhas))
-        valor = lambda m, k: next((fmt.pct(r["value"] * 100, 1) for r in linhas if r["model"] == m and r["metric"] == k), "—")
-        return html.Div(html.Table([html.Thead(html.Tr([html.Th("Métrica")] + [html.Th(m) for m in modelos])),
-                                    html.Tbody([html.Tr([html.Td(k)] + [html.Td(valor(m, k), className="n") for m in modelos]) for k in metricas])]),
-                        className="tbl-w")
+    # (chave, nome da métrica, chave da ajuda em INFO), na ordem usada em todo o app
+    METRICAS = [("acc", "Acurácia", "m_acc"), ("prec", "Precisão", "m_prec"), ("sens", "Recall", "m_sens"), ("f1", "F1 Score", "m_f1"),
+                ("auc", "AUC-ROC", "m_auc")]
+
+    def tabela_colunas(self, colunas):
+        """Tabela Métrica × colunas (ex.: fontes de imagem). `colunas` = [(título, {chave: valor de 0 a 1 ou None})]."""
+        cab = html.Tr([html.Th("Métrica")] + [html.Th(t) for t, _ in colunas])
+        valor = lambda v: fmt.pct(100 * v, 1) if v is not None else "—"
+        linhas = [html.Tr([html.Td(html.Span([html.B(nome), " ", self.info(ajuda)], className="cal-th"))]
+                          + [html.Td(valor(vals.get(k)), className="n") for _, vals in colunas]) for k, nome, ajuda in self.METRICAS]
+        return html.Div(html.Table([html.Thead(cab), html.Tbody(linhas)], className="cal-tab"), className="tbl-w")
 
     def bandas(self, riscos, selecionada, tipo, rotulos, unidade):
         """Cartões clicáveis com a contagem de cada faixa de risco."""

@@ -1,4 +1,5 @@
 """Gráficos Plotly, todos no tema claro."""
+import numpy as np
 import plotly.graph_objects as go
 
 from hev.dominio.formatacao import FaixaRisco
@@ -36,26 +37,27 @@ class FabricaFiguras:
         for i, (nome, linhas, auc) in enumerate(grupos):
             fig.add_trace(go.Scatter(x=[r["fpr"] for r in linhas], y=[r["tpr"] for r in linhas], mode="lines", line=dict(color=cores[i % 3], width=2.4, shape="hv"),
                                      fill="tozeroy" if len(grupos) == 1 else None, fillcolor="rgba(61,123,247,.08)",
-                                     name=f"{nome} · AUC {fmt.nf(auc, 3)}", hovertemplate=f"{nome}<br>Falsos alarmes %{{x:.0%}}<br>Sensibilidade %{{y:.0%}}<extra></extra>"))
+                                     name=f"{nome} · AUC {fmt.nf(auc, 3)}", hovertemplate=f"{nome}<br>Taxa de falsos positivos %{{x:.0%}}<br>Recall %{{y:.0%}}<extra></extra>"))
         self._base(fig, 330, showlegend=True, legend=dict(orientation="h", y=-0.22, x=0))
-        fig.update_xaxes(range=[0, 1], tickformat=".0%", title_text="falsos alarmes", constrain="domain")
-        fig.update_yaxes(range=[0, 1], tickformat=".0%", title_text="sensibilidade", scaleanchor="x", scaleratio=1)
+        fig.update_xaxes(range=[0, 1], tickformat=".0%", title_text="Taxa de falsos positivos", constrain="domain")
+        fig.update_yaxes(range=[0, 1], tickformat=".0%", title_text="Recall", scaleanchor="x", scaleratio=1)
         return fig
 
     def faixa_rx(self):
-        grupos = ["Rahman · Sem achados", "Rahman · Tuberculose", "Montgomery · Sem achados", "Montgomery · Tuberculose"]
+        """Uma linha por rótulo da base, cada ponto é uma imagem de teste (com dispersão vertical para não sobrepor)."""
         imagens = self._repo.imagens()
+        rng = np.random.default_rng(7)
         fig = go.Figure()
-        for alvo, cor, nome in [(0, AZUL, "Sem achados na base"), (1, VERM, "Tuberculose na base")]:
+        for alvo, cor, nome in [(0, AZUL, "Benigno ou normal na base"), (1, VERM, "Maligno na base")]:
             g = [r for r in imagens if int(r["target"]) == alvo]
-            fig.add_trace(go.Scatter(x=[r["p_tb"] for r in g], y=[f"{self._repo.fonte_curta(r)} · {r['label']}" for r in g], mode="markers",
-                                     marker=dict(size=11, color=cor, opacity=.85, line=dict(color="white", width=1)), name=nome,
-                                     customdata=[[r["iid"], r["fonte"]] for r in g],
-                                     hovertemplate="<b>%{customdata[0]}</b><br>Probabilidade %{x:.1%}<br>%{customdata[1]}<extra></extra>"))
+            fig.add_trace(go.Scatter(x=[r["p"] for r in g], y=alvo + rng.uniform(-0.25, 0.25, len(g)), mode="markers",
+                                     marker=dict(size=9, color=cor, opacity=.75, line=dict(color="white", width=.8)), name=nome,
+                                     customdata=[[r["iid"], r["label"]] for r in g],
+                                     hovertemplate="<b>%{customdata[0]}</b><br>Probabilidade %{x:.1%}<br>Rótulo: %{customdata[1]}<extra></extra>"))
         fig.add_vline(x=0.5, line=dict(color=INK3, dash="dot"), annotation_text="corte 50%", annotation_position="top")
         self._base(fig, 300, showlegend=True, legend=dict(orientation="h", y=-0.2), margin=dict(l=10, r=10, t=24, b=10))
         fig.update_xaxes(range=[-0.02, 1.02], tickformat=".0%")
-        fig.update_yaxes(categoryorder="array", categoryarray=grupos[::-1], automargin=True)
+        fig.update_yaxes(tickvals=[0, 1], ticktext=["Benigno ou normal", "Maligno"], range=[-0.5, 1.5], automargin=True, zeroline=False)
         return fig
 
     def calibracao(self, p, y, k=5):
@@ -85,16 +87,4 @@ class FabricaFiguras:
         self._base(fig, 170, margin=dict(l=10, r=40, t=16, b=10))
         fig.update_yaxes(autorange="reversed", showgrid=False, automargin=True)
         fig.update_xaxes(range=[0, 105], ticksuffix="%")
-        return fig
-
-    def distribuicao(self, riscos):
-        cont = [0] * 10
-        for r in riscos:
-            cont[min(9, int(r // 10))] += 1
-        xs = [f"{i * 10}–{(i + 1) * 10}" for i in range(10)]  # o % vai no título do eixo, para os rótulos caberem
-        fig = go.Figure(go.Bar(x=xs, y=cont, marker=dict(color=[FaixaRisco.de(i * 10 + 5).cor for i in range(10)], cornerradius=4),
-                               text=cont, textposition="outside", cliponaxis=False, hovertemplate="Risco %{x}%<br>%{y} pacientes<extra></extra>"))
-        self._base(fig, 340, margin=dict(l=10, r=10, t=20, b=10))
-        fig.update_yaxes(showgrid=False, visible=False)
-        fig.update_xaxes(tickangle=0, tickfont=dict(size=12), title_text="Risco previsto (%)")  # rótulos sempre na horizontal
         return fig

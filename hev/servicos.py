@@ -2,7 +2,7 @@
 import time
 from dataclasses import dataclass
 
-from hev.assistente.agente import AssistenteClaude
+from hev.assistente.agente import AssistenteIA
 from hev.config import Configuracao
 from hev.dados.repositorio import RepositorioDados
 from hev.modelos.onnx_cardio import ModeloOnnxCardio
@@ -21,7 +21,7 @@ class Servicos:
     registro: RegistroModelos
     shap: ServicoShap
     lime: ServicoLime
-    assistente: AssistenteClaude
+    assistente: AssistenteIA
     figuras: FabricaFiguras
     componentes: Componentes
 
@@ -32,13 +32,14 @@ class Servicos:
         registro = RegistroModelos(repo, onnx, config.dir_cache_modelos)
         figuras = FabricaFiguras(repo)
         render = RenderizadorPng()  # compartilhado: SHAP e LIME desenham com o mesmo pyplot
+        shap = ServicoShap(registro, render, config.dir_cache)
         return cls(
             repo=repo,
             onnx=onnx,
             registro=registro,
-            shap=ServicoShap(registro, render, config.dir_cache),
+            shap=shap,
             lime=ServicoLime(registro, render),
-            assistente=AssistenteClaude(repo, registro, onnx),
+            assistente=AssistenteIA(repo, registro, onnx, shap),
             figuras=figuras,
             componentes=Componentes(),
         )

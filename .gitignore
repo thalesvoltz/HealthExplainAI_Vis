@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 data/shap_cache/
 data/model_cache/
+models/*.pt

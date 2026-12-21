@@ -1,4 +1,4 @@
-"""Leitura dos dados pré-processados em JSON (pacientes, explicações, radiografias, métricas)."""
+"""Leitura dos dados pré-processados em JSON (pacientes, explicações, exames de imagem, métricas)."""
 import json
 import re
 from pathlib import Path
@@ -76,9 +76,14 @@ class RepositorioDados:
         t = re.sub(r"\b" + f + r"\b", V.NOME[f], t, count=1)
         return re.sub(r"(\d+)\.(\d+)", r"\1,\2", t)
 
-    # ---------------------------------------------------------------- radiografias
+    # ---------------------------------------------------------------- exames de imagem
     def imagens(self):
-        return self.tabela("tb_images")
+        """As 156 ultrassonografias de teste do BreastMNIST, com probabilidade de maligno (p) e os mapas Grad-CAM, SHAP e LIME."""
+        return self.tabela("mama_images")
+
+    def info_rx(self):
+        """Origem do modelo pronto e dos dados de imagem, tamanhos dos conjuntos e parâmetros das explicações."""
+        return self._cache.obter("info_rx", lambda: json.loads((self._dir / "mama_info.json").read_text(encoding="utf-8")))
 
     def imagem(self, iid):
         por_iid = self._cache.obter("por_iid", lambda: {r["iid"]: r for r in self.imagens()})
@@ -89,9 +94,34 @@ class RepositorioDados:
         alvo = str(iid).upper()
         return next((r for r in self.imagens() if r["iid"].upper() == alvo), None)
 
-    @staticmethod
-    def fonte_curta(r):
-        return r["fonte"].split(" (")[0]
+    ROTULOS_RX = ("Benigno ou normal", "Maligno")
+
+    def confusao_rx(self, corte=0.5):
+        """Matriz de confusão no teste (linhas real/previsto/n, no formato de Componentes.matriz_confusao)."""
+        R = self.ROTULOS_RX
+        return [{"real": real, "previsto": prev, "n": sum(1 for x in self.imagens() if int(x["target"]) == i and (x["p"] >= corte) == bool(j))}
+                for i, real in enumerate(R) for j, prev in enumerate(R)]
+
+    def metricas_rx(self, corte=0.5):
+        """Acurácia, Precisão, Recall, F1 Score e AUC-ROC da DenseNet121 nas imagens de teste."""
+        def calcula():
+            from sklearn.metrics import roc_auc_score
+            y = np.array([int(x["target"]) for x in self.imagens()])
+            p = np.array([x["p"] for x in self.imagens()])
+            yh = (p >= corte).astype(int)
+            vp, fp, fn = int(((yh == 1) & (y == 1)).sum()), int(((yh == 1) & (y == 0)).sum()), int(((yh == 0) & (y == 1)).sum())
+            prec, rec = vp / (vp + fp) if vp + fp else 0.0, vp / (vp + fn) if vp + fn else 0.0
+            return {"n": len(y), "acc": float((yh == y).mean()), "prec": prec, "sens": rec,
+                    "f1": 2 * prec * rec / (prec + rec) if prec + rec else 0.0, "auc": float(roc_auc_score(y, p))}
+        return self._cache.obter(f"metricas_rx_{corte}", calcula)
+
+    def roc_rx(self):
+        """Pontos da curva ROC no teste (fpr, tpr)."""
+        def calcula():
+            from sklearn.metrics import roc_curve
+            fpr, tpr, _ = roc_curve([int(x["target"]) for x in self.imagens()], [x["p"] for x in self.imagens()])
+            return [{"fpr": float(a), "tpr": float(b)} for a, b in zip(fpr, tpr)]
+        return self._cache.obter("roc_rx", calcula)
 
     def metrica(self, tabela, modelo, nome):
         return next((r["value"] for r in self.tabela(tabela) if r["model"] == modelo and r["metric"] == nome), None)

@@ -34,12 +34,14 @@ class PaginaMetadados(Pagina):
     def _imagem(self):
         c, a = self.c, self.c.link
         return [
-            c.card(html.H3("Tuberculose"), c.descricao([
-                ("Fonte de treino", [a("Tuberculosis (TB) Chest X-ray Database", "https://doi.org/10.1109/ACCESS.2020.3031384"), " (fonte do modelo)"]),
-                ("Fonte 1", [a("realsudarshan/chest-xray-tb-pneumonia", "https://huggingface.co/datasets/realsudarshan/chest-xray-tb-pneumonia"), " (base Rahman), 30 imagens"]),
-                ("Fonte 2", [a("Famatsu123/Montgomery", "https://huggingface.co/datasets/Famatsu123/Montgomery"), " (base Montgomery, com laudo), 30 imagens"]),
-                ("Modelo", [a("JRLR22/rt26-models", "https://huggingface.co/JRLR22/rt26-models"), ", DenseNet121 normal × tuberculose"]),
-                ("Explicação", "Grad-CAM na última camada convolucional"),
-                ("Desempenho", "AUC 0,985 informada pelo autor (ensemble). Resultado medido por fonte neste painel"),
+            c.card(html.H3("Câncer de Mama"), c.descricao([
+                ("Base", [a("BreastMNIST (MedMNIST v2)", "https://medmnist.com/"), ", Yang et al., Scientific Data, 2023, CC BY 4.0"]),
+                ("Origem", [a("Breast Ultrasound Images Dataset", "https://doi.org/10.1016/j.dib.2019.104863"), ", Al-Dhabyani et al., Data in Brief, 2020"]),
+                ("Registros", "780 ultrassonografias na divisão oficial: 546 de treino, 78 de validação e 156 de teste"),
+                ("Classes", "Maligno × benigno ou normal"),
+                ("Modelo", [a("sdoerrich97/colorist_densenet121_breastmnist", "https://huggingface.co/sdoerrich97/colorist_densenet121_breastmnist_s71397589"),
+                            ", DenseNet121 pronta (Doerrich et al., 2026, licença MIT), sem treino aqui"]),
+                ("Explicações", "Grad-CAM (pytorch-grad-cam), SHAP (Partition com desfoque, shap.image_plot) e LIME (superpixels SLIC), todos com as figuras das próprias bibliotecas"),
+                ("Desempenho", "Medido nas 156 imagens de teste, que o modelo não viu no treino"),
             ])),
         ]

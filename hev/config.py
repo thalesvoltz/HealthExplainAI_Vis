@@ -36,8 +36,23 @@ class Configuracao:
     def arquivo_onnx(self) -> Path:
         return self.raiz / "models" / "saiyko_model.onnx"
 
+    @staticmethod
+    def carregar_env(arquivo=RAIZ / ".env"):
+        """Lê o arquivo .env (CHAVE=valor por linha), se existir, sem sobrescrever o que já está no ambiente.
+        Serve para guardar a chave do assistente na máquina sem digitá-la a cada vez (o .env não vai para o GitHub)."""
+        try:
+            linhas = Path(arquivo).read_text(encoding="utf-8").splitlines()
+        except OSError:
+            return
+        for linha in linhas:
+            linha = linha.strip()
+            if linha and not linha.startswith("#") and "=" in linha:
+                chave, valor = linha.split("=", 1)
+                os.environ.setdefault(chave.strip(), valor.strip().strip('"').strip("'"))
+
     @classmethod
     def do_ambiente(cls) -> "Configuracao":
+        cls.carregar_env()
         return cls(
             host=os.environ.get("HOST", "127.0.0.1"),
             porta=int(os.environ.get("PORT", 8050)),

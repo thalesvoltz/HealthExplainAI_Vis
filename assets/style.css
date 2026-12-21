@@ -1417,3 +1417,26 @@ p,li,td,dd,dt,.explanation,.xai-interpretation,.performance-explanation,.patient
 .just,.card p.just{text-align:justify!important}
 .cal-th{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .cal-tab td.n,.cal-tab th:not(:first-child){text-align:center}.cal-tab th:not(:first-child) .cal-th{justify-content:center}
+
+/* Texto corrido justificado em todo o app (explicações, ajudas, notas, chat). Linhas únicas e a última linha de
+   cada parágrafo continuam à esquerda; números, rótulos, tabelas e blocos centralizados (risco) não mudam. */
+.explanation,.xai-interpretation,.performance-explanation,.performance-metric-description,.hint,.hint p,.note,.card p,.tree-path,
+.desf-txt li,.cal-p-ajuda,.popover-body,.msg.a .bub p,.msg.a .bub li,.modal-body p,.patient-details p,.side-ai p,.side-note{text-align:justify!important;text-justify:inter-word}
+.risk p,.risk-sim,.risk-item p,.log .empty,.zoom-hint{text-align:center!important}
+/* Fatores que Mais Pesam na População: cartão em largura total, summary plot maior e explicação embaixo */
+.pop-card .pop-zoom{min-height:0}
+.pop-card .pop-img{height:auto;width:100%;max-width:540px;max-height:none;margin:0 auto}
+/* Exames de imagem: as duas matrizes de confusão (uma por fonte) lado a lado */
+.rx-matrizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media (max-width:700px){.rx-matrizes{grid-template-columns:minmax(0,1fr)}}
+.scale-shap i{background:linear-gradient(90deg,#3D7BF7,#E3E8EE,#E5484D)}
+.scale-lime{justify-content:flex-start}
+.scale-lime i{flex:0 0 26px;height:12px;background:#22B266;outline:2px solid #FACC15}
+.xai-control-row.rx-controles{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;width:100%;margin-top:8px}
+.rx-controles .xai-control{width:auto}
+.rx-controles .seg{flex-wrap:nowrap}
+.scale-lime{gap:8px;align-items:center}
+.scale-lime i.lime-sim{flex:0 0 22px;height:12px;background:#00FF00;outline:2px solid #FFFF00}
+.scale-lime i.lime-nao{flex:0 0 22px;height:12px;background:#FF0000;outline:2px solid #FFFF00;margin-left:10px}
+.shap-fig{width:100%}
+.shap-fig img{width:100%;height:auto;display:block}
