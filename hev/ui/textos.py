@@ -23,7 +23,6 @@ INFO = {
     "m_sens": ("Recall (Sensibilidade)", "De cada 100 pacientes que têm a doença, quantos o modelo encontrou. Quanto maior, menos doentes passam despercebidos. VP / (VP + FN)."),
     "metricas_rx": ("Métricas de Performance", "Indicam o quanto o modelo acerta ao classificar os casos. Cada métrica olha o desempenho por um ângulo diferente: acertos no geral, alarmes corretos, casos encontrados e capacidade de separar as classes."),
     "faixas": ("Faixas de Risco", FaixaRisco.descricao),  # função: o texto segue os limites atuais
-    "desfecho": ("Desfecho por Faixa", "Para cada faixa de risco do modelo, quantos pacientes tinham de fato doença na angiografia. Se as faixas fazem sentido, a vermelha deve ter muito mais doentes que a verde."),
     "fatores": ("Fatores que Mais Pesam na População", "Explicação global do modelo, com todos os pacientes da base. As variáveis estão em ordem de peso: "
                 "no topo, as que mais mudam o risco previsto, em média."),
     "gradcam": ("Grad-CAM", "Usa a atenção interna da rede para gerar um mapa de calor. Cores quentes marcam as áreas que mais pesaram para a classe prevista (maligno ou benigno). Não é o contorno da lesão, é onde o modelo prestou atenção para tomar a decisão."),
@@ -34,7 +33,6 @@ INFO = {
     "force": ("Force Plot (SHAP)", "Explica a previsão deste paciente: parte do valor base (média do modelo) e mostra as variáveis que empurram para cima (vermelho) e para baixo (azul) até chegar ao valor previsto, f(x)."),
     "bar": ("Bar Plot (SHAP)", "Explica a previsão deste paciente: cada barra é uma variável, com o quanto ela aumentou (vermelho) ou reduziu (azul) a probabilidade prevista em relação ao valor base (+0,10 = 10 pontos percentuais). As variáveis de menor efeito aparecem somadas na última linha."),
     "waterfall": ("Waterfall Plot (SHAP)", "Explica a previsão deste paciente passo a passo: começa no valor base, E[f(X)] (média do modelo), embaixo, e soma o efeito de uma variável por linha até chegar ao valor previsto, f(x), no topo. Vermelho soma risco e azul subtrai."),
-    "desfecho_rx": ("Desfecho por Faixa", "Para cada faixa de risco do modelo, quantas imagens eram de fato de lesão maligna no rótulo da base. Se as faixas fazem sentido, a vermelha deve ter muito mais lesões malignas que a verde."),
 }
 
 # Caminhos SVG dos ícones do menu lateral.

@@ -42,21 +42,6 @@ class FabricaFiguras:
         fig.update_yaxes(range=[0, 1], tickformat=".0%", title_text="Recall", scaleanchor="x", scaleratio=1)
         return fig
 
-    def desfecho_faixa_rx(self, imagens):
-        """Mesmo gráfico de "Desfecho por Faixa de Risco" dos dados clínicos, com as imagens de teste e o rótulo da base (maligno)."""
-        linhas = []
-        for k, t, cor in [("alto", "Alto risco", VERM), ("mod", "Risco moderado", AMBAR), ("baixo", "Baixo risco", VERDE)]:
-            g = [r for r in imagens if FaixaRisco.de(r["p"] * 100).k == k]
-            n, dn = len(g), sum(int(r["target"]) for r in g)
-            linhas.append((f"{t} ({n})", 100 * dn / (n or 1), cor, dn, n))
-        fig = go.Figure(go.Bar(y=[r[0] for r in linhas], x=[r[1] for r in linhas], orientation="h", marker=dict(color=[r[2] for r in linhas], cornerradius=4),
-                               text=[fmt.pct(r[1]) for r in linhas], textposition="outside", cliponaxis=False,
-                               customdata=[[r[3], r[4]] for r in linhas], hovertemplate="%{y}<br>%{customdata[0]} de %{customdata[1]} malignas<extra></extra>"))
-        self._base(fig, 170, margin=dict(l=10, r=40, t=16, b=10))
-        fig.update_yaxes(autorange="reversed", showgrid=False, automargin=True)
-        fig.update_xaxes(range=[0, 105], ticksuffix="%")
-        return fig
-
     def calibracao(self, p, y, k=5):
         s = sorted(zip(p, y))
         pts = []
@@ -72,16 +57,3 @@ class FabricaFiguras:
         fig.update_yaxes(range=[0, 1], tickformat=".0%", title_text="proporção com doença", scaleanchor="x", scaleratio=1)
         return fig
 
-    def desfecho_faixa(self, pacientes, risco):
-        linhas = []
-        for k, t, cor in [("alto", "Alto risco", VERM), ("mod", "Risco moderado", AMBAR), ("baixo", "Baixo risco", VERDE)]:
-            g = [r for r in pacientes if FaixaRisco.de(risco[r["pid"]]).k == k]
-            n, dn = len(g), sum(int(r["target"]) for r in g)
-            linhas.append((f"{t} ({n})", 100 * dn / (n or 1), cor, dn, n))
-        fig = go.Figure(go.Bar(y=[r[0] for r in linhas], x=[r[1] for r in linhas], orientation="h", marker=dict(color=[r[2] for r in linhas], cornerradius=4),
-                               text=[fmt.pct(r[1]) for r in linhas], textposition="outside", cliponaxis=False,
-                               customdata=[[r[3], r[4]] for r in linhas], hovertemplate="%{y}<br>%{customdata[0]} de %{customdata[1]} com doença<extra></extra>"))
-        self._base(fig, 170, margin=dict(l=10, r=40, t=16, b=10))
-        fig.update_yaxes(autorange="reversed", showgrid=False, automargin=True)
-        fig.update_xaxes(range=[0, 105], ticksuffix="%")
-        return fig

@@ -28,8 +28,6 @@ class PaginaCardioGestao(Pagina):
                    html.Div(id="tab-pac", className="tbl-w"),
                    html.Div(html.Button(id="more", className="btn", type="button"), id="more-box", className="hrow", style={"justifyContent": "center"})),
             html.Div([html.H2("Visão da População"), html.Span(id="pop-cap", className="muted sm")], className="sec-h"),
-            c.card(html.H3(["Desfecho por Faixa de Risco ", c.info("desfecho")]), dcc.Graph(id="g-desf", config=F.CFG),
-                   html.Div(id="g-desf-txt", className="explanation desf-txt")),
             c.card(html.Div([html.H3(["Fatores que Mais Pesam na População ", c.info("fatores")]), html.Span("Summary plot do SHAP · cada ponto é um paciente", className="tiny")], className="card-h"),
                    c.ampliavel(html.Img(id="g-fat", className="pop-img", alt="Summary plot do SHAP: efeito de cada variável em cada paciente da base"), classe="pop-zoom"),
                    html.Div(id="g-fat-txt"), cls="pop-card"),
