@@ -58,7 +58,7 @@ class CallbacksGestao(GrupoCallbacks):
 
         tabela = html.Table([html.Thead(html.Tr([html.Th(x) for x in self.CABECALHO])), html.Tbody([linha(r) for r in L[:quantos]])])
         resto = len(L) - quantos
-        bandas = self.c.bandas(list(risco.values()), faixa, "band", [("alto", "Alto risco"), ("mod", "Risco moderado"), ("baixo", "Baixo risco")], "dos pacientes")
+        bandas = self.c.bandas(list(risco.values()), faixa, "band", "dos pacientes")
         return (bandas, tabela, f"{len(L)} paciente(s)", f"Mostrar mais {self.PAGINA} de {resto}",
                 ({"justifyContent": "center"} if resto > 0 else {"display": "none"}),
                 self.s.shap.summary(m), self._explica_summary(m),

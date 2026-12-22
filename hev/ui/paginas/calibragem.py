@@ -35,7 +35,7 @@ class PaginaCalibragem(Pagina):
                         dcc.Loading(html.Div([html.Div(id="cal-status", className="cal-status"), html.Div(id="cal-tabela", className="tbl-w")]),
                                     type="dot", color="#2F6BEA")),
             self._titulo("Faixas de Risco Atuais"),
-            self.c.card(html.P(FaixaRisco.descricao(), className="explanation just")),
+            self.c.card(html.P([FaixaRisco.descricao(), " A justificativa completa está nos Metadados."], className="explanation just")),
         ]
 
     @staticmethod

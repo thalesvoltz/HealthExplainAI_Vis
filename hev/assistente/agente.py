@@ -143,10 +143,10 @@ class FerramentasAgente:
             return _r1(sum(grupo) / max(1, len(grupo)))
 
         nums = ["age", "trestbps", "chol", "thalach", "oldpeak"]
-        return {"n": len(P), "prevalencia_pct": _r1(100 * sum(int(r["target"]) for r in P) / len(P)), "faixas": fx,
+        return {"n": len(P), "prevalencia_pct": _r1(100 * sum(int(r["target"]) for r in P) / len(P)), "faixas": fx, "limites_das_faixas": FaixaRisco.descricao("cardio"),
                 "medias_sem_doenca": {V.NOME[f]: media(0, f) for f in nums}, "medias_com_doenca": {V.NOME[f]: media(1, f) for f in nums},
                 "peso_medio_shap": sorted([[V.NOME[f], _r1(s / len(P), 3)] for f, s in ag.items()], key=lambda x: -x[1]),
-                "fontes": ["D2", "M1", "X1"]}
+                "fontes": ["D2", "M1", "X1", "G1", "G2"]}
 
     def desempenho(self, dominio):
         if dominio != "cardiologia":
@@ -185,11 +185,11 @@ class FerramentasAgente:
         g, fx = {}, {}
         for r in self._repo.imagens():
             g.setdefault(r["label"], []).append(r)
-            k = FaixaRisco.de(r["p"] * 100).k
+            k = FaixaRisco.de(r["p"] * 100, "mama").t
             fx[k] = fx.get(k, 0) + 1
         return {"grupos": [{"rotulo": k, "n": len(rs), "prob_media_maligno_pct": _r1(100 * sum(r["p"] for r in rs) / len(rs)),
                             "acertos": sum(1 for r in rs if (r["p"] >= 0.5) == (int(r["target"]) == 1))} for k, rs in g.items()],
-                "faixas_de_probabilidade": fx, "fontes": ["M2", "D3"]}
+                "faixas_de_probabilidade": fx, "limites_das_faixas": FaixaRisco.descricao("mama"), "fontes": ["M2", "D3", "G3"]}
 
     def metadados(self):
         return {"dicionario": [{"coluna": f, "nome": V.NOME[f], "descricao": V.DESC[f]} for f in V.FEATS],

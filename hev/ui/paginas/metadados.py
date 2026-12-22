@@ -2,6 +2,7 @@
 from dash import html
 
 from hev.dominio import variaveis as V
+from hev.dominio.formatacao import FUNDAMENTO
 from hev.ui.paginas.base import Pagina
 
 
@@ -29,6 +30,7 @@ class PaginaMetadados(Pagina):
                 ("Desfecho", "Estenose > 50% em artéria coronária na angiografia"),
             ])),
             c.card(html.H3("Dicionário de Variáveis"), html.Div(dicionario, className="tbl-w")),
+            self._faixas("cardio", "Faixas de Risco (Sinaleira)"),
         ]
 
     def _imagem(self):
@@ -44,4 +46,22 @@ class PaginaMetadados(Pagina):
                 ("Explicações", "Grad-CAM (pytorch-grad-cam), SHAP (Partition com desfoque, shap.image_plot) e LIME (superpixels SLIC), todos com as figuras das próprias bibliotecas"),
                 ("Desempenho", "Medido nas 156 imagens de teste, que o modelo não viu no treino"),
             ])),
+            self._faixas("mama", "Faixas de Suspeita (Sinaleira)"),
         ]
+
+    def _faixas(self, area, titulo):
+        """Como os limites verde, amarelo e vermelho foram definidos, com a literatura que os fundamenta."""
+        c, f = self.c, FUNDAMENTO[area]
+        cor = {"Verde": "b-baixo", "Amarelo": "b-mod", "Vermelho": "b-alto"}
+        tabela = html.Table([
+            html.Thead(html.Tr([html.Th(x) for x in ["Sinaleira", "Probabilidade do modelo", f["coluna"]]])),
+            html.Tbody([html.Tr([html.Td(html.Span([html.I(), s], className=f"chip {cor[s]}")), html.Td(faixa), html.Td(cat, className="sm")])
+                        for s, faixa, cat in f["tabela"]]),
+        ])
+        refs = {r["ref"]: r for r in self.s.repo.tabela("references")}
+        fontes = html.Ul([html.Li([html.B(refs[k]["titulo"]), ". ", refs[k]["autoria"], ". ",
+                                   c.link(refs[k]["url"], refs[k]["url"]) if refs[k].get("url") else None])
+                          for k in f["refs"] if k in refs], className="sm")
+        return c.card(html.H3(titulo), html.Div(tabela, className="tbl-w"),
+                      *[html.P(t, className="explanation just") for t in f["texto"]],
+                      html.P(html.B("Referências"), className="explanation"), fontes)

@@ -52,7 +52,7 @@ class PaginaImagemGestao(Pagina):
                    cls="performance-card foldable"),
             html.Div(id="tbands", className="bands"),
             html.Div(html.P(["Cada linha abaixo mostra a probabilidade de lesão maligna prevista pelo modelo e a cor da faixa: verde, amarelo e vermelho. "
-                             "Clique numa linha para abrir a imagem com as explicações. ", c.info("faixas")]), className="hint"),
+                             "Clique numa linha para abrir a imagem com as explicações. ", c.info("faixas_rx")]), className="hint"),
             c.card(html.Div([html.Span(className="sp"), html.Span(id="n-rx", className="tiny")], className="hrow"),
                    html.Div(id="tab-rx", className="tbl-w"),
                    html.Div(html.Button(id="more-rx", className="btn", type="button"), id="more-rx-box", className="hrow", style={"justifyContent": "center"})),

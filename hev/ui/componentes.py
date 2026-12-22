@@ -26,9 +26,9 @@ class Componentes:
         ])
 
     @staticmethod
-    def chip(p, texto=None, classe=None):
-        """Etiqueta colorida da faixa de risco (p em %)."""
-        faixa = FaixaRisco.de(p)
+    def chip(p, texto=None, classe=None, area="cardio"):
+        """Etiqueta colorida da faixa de risco (p em %; area: cardio ou mama, cada uma com seus limites)."""
+        faixa = FaixaRisco.de(p, area)
         return html.Span([html.I(), texto or faixa.t], className=f"chip {classe or faixa.cls}")
 
     @staticmethod
@@ -126,13 +126,12 @@ class Componentes:
                           + [html.Td(valor(vals.get(k)), className="n") for _, vals in colunas]) for k, nome, ajuda in self.METRICAS]
         return html.Div(html.Table([html.Thead(cab), html.Tbody(linhas)], className="cal-tab"), className="tbl-w")
 
-    def bandas(self, riscos, selecionada, tipo, rotulos, unidade):
+    def bandas(self, riscos, selecionada, tipo, unidade, area="cardio"):
         """Cartões clicáveis com a contagem de cada faixa de risco."""
         cont = {"alto": 0, "mod": 0, "baixo": 0}
         for p in riscos:
-            cont[FaixaRisco.de(p).k] += 1
+            cont[FaixaRisco.de(p, area).k] += 1
         cor = {"alto": "var(--crit)", "mod": "var(--warn)", "baixo": "var(--ok)"}
-        exemplo = {"alto": 80, "mod": 40, "baixo": 10}
-        return [html.Button([self.chip(exemplo[k], t), html.Span(str(cont[k]), className="v num", style={"color": cor[k]}),
+        return [html.Button([html.Span([html.I(), t], className=f"chip {FaixaRisco.da_chave(k, area).cls}"), html.Span(str(cont[k]), className="v num", style={"color": cor[k]}),
                              html.Span(f"{fmt.pct(100 * cont[k] / (len(riscos) or 1))} {unidade}", className="tiny")],
-                            id={"t": tipo, "k": k}, title="Clique para filtrar a lista", className="band" + (" on" if selecionada == k else ""), type="button") for k, t in rotulos]
+                            id={"t": tipo, "k": k}, title="Clique para filtrar a lista", className="band" + (" on" if selecionada == k else ""), type="button") for k, t in FaixaRisco.rotulos(area)]

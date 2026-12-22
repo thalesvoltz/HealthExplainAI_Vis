@@ -23,6 +23,7 @@ INFO = {
     "m_sens": ("Recall (Sensibilidade)", "De cada 100 pacientes que têm a doença, quantos o modelo encontrou. Quanto maior, menos doentes passam despercebidos. VP / (VP + FN)."),
     "metricas_rx": ("Métricas de Performance", "Indicam o quanto o modelo acerta ao classificar os casos. Cada métrica olha o desempenho por um ângulo diferente: acertos no geral, alarmes corretos, casos encontrados e capacidade de separar as classes."),
     "faixas": ("Faixas de Risco", FaixaRisco.descricao),  # função: o texto segue os limites atuais
+    "faixas_rx": ("Faixas de Suspeita", lambda: FaixaRisco.descricao("mama")),
     "fatores": ("Fatores que Mais Pesam na População", "Explicação global do modelo, com todos os pacientes da base. As variáveis estão em ordem de peso: "
                 "no topo, as que mais mudam o risco previsto, em média."),
     "gradcam": ("Grad-CAM", "Usa a atenção interna da rede para gerar um mapa de calor. Cores quentes marcam as áreas que mais pesaram para a classe prevista (maligno ou benigno). Não é o contorno da lesão, é onde o modelo prestou atenção para tomar a decisão."),

@@ -46,7 +46,7 @@ class CallbacksImagem(GrupoCallbacks):
                 html.P([html.Span("Status da Lesão: ", className="detail-label"), html.B("Maligno" if mal else "Benigno")])]
         dx = html.Div(html.Div([html.Div([html.Span("Risco Previsto da Doença", className="eyebrow"), c.info("probs")], className="hrow"),
                                 html.Div(fmt.pct(p, 1), className="big"),
-                                c.chip(p, "Sugere lesão maligna", "b-alto") if mal else c.chip(p, "Sem sinal de malignidade", "b-baixo")],
+                                c.chip(p, area="mama")],
                                className="risk-item"), className="risk-pair")
         return (desc, dx, self._interpreta(r, metodo, mal), self._visualizacao(r, metodo),
                 self._escala(metodo), c.info(self.INFO_METODO[metodo]))
@@ -132,12 +132,12 @@ class CallbacksImagem(GrupoCallbacks):
         repo, c = self.s.repo, self.c
         quantos = quantos or self.PAGINA
         imagens = sorted(repo.imagens(), key=lambda r: -r["p"])
-        L = [r for r in imagens if not faixa or FaixaRisco.de(r["p"] * 100).k == faixa]
-        linhas = [html.Tr([html.Td(html.Img(src=r["img"], className="thumb", alt="")), html.Td(c.chip(r["p"] * 100, fmt.pct(r["p"] * 100, 1))), html.Td(html.B(r["iid"])),
+        L = [r for r in imagens if not faixa or FaixaRisco.de(r["p"] * 100, "mama").k == faixa]
+        linhas = [html.Tr([html.Td(html.Img(src=r["img"], className="thumb", alt="")), html.Td(c.chip(r["p"] * 100, fmt.pct(r["p"] * 100, 1), area="mama")), html.Td(html.B(r["iid"])),
                            html.Td(r["label"]),
                            html.Td(r["foco"], className="sm")], id={"t": "row-iid", "iid": r["iid"]}, n_clicks=0, className="clk") for r in L[:quantos]]
         tabela = html.Table([html.Thead(html.Tr([html.Th(x) for x in self.CABECALHO])), html.Tbody(linhas)])
-        bandas = c.bandas([r["p"] * 100 for r in imagens], faixa, "tband", [("alto", "Alto risco"), ("mod", "Risco moderado"), ("baixo", "Baixo risco")], "das imagens")
+        bandas = c.bandas([r["p"] * 100 for r in imagens], faixa, "tband", "das imagens", area="mama")
         resto = len(L) - quantos
         return (bandas, tabela, f"{len(L)} imagem(ns)", f"Mostrar mais {min(self.PAGINA, resto)} de {resto}",
                 ({"justifyContent": "center"} if resto > 0 else {"display": "none"}))
